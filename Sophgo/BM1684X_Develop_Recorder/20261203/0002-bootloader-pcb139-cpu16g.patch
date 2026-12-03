@@ -1,0 +1,287 @@
+From ca86f5e9e210c9dbe85286b60ba7b09fb7df50c2 Mon Sep 17 00:00:00 2001
+From: "peiqin.Qiu" <qiupeiqin@cs-t.cn>
+Date: Thu, 3 Dec 2026 14:41:00 +0800
+Subject: [PATCH] bsp: add a cpu16g build option for BM1684X PCB139
+
+Pass cpu16g through the BSP and FIP build functions. When enabled,
+U-Boot sets memory_model=1 on PCB139 during board initialization.
+Building without the argument retains the existing selection logic.
+
+Package both device trees in the eMMC FIT. Select config-pcb139-mm1
+for the CPU-only layout and fall back to config-pcb139 when an older
+FIT lacks the CPU-only configuration. The matching device tree is in
+linux-arm64 commit ee96452e96c4.
+
+From /workspace in the bm1684X_v24_04_neutral_bsp container, run:
+  source bootloader-arm64/scripts/envsetup.sh
+
+Choose one build target:
+  build_fip cpu16g    Build the FIP and SPI flash images.
+  build_bsp cpu16g    Rebuild the BSP and generate the SD card package.
+
+The full BSP build rebuilds the FIP, so pass cpu16g to that target as
+well. See docs/BM1684X-PCB139-v24-build.md for verification steps.
+
+diff --git a/docs/BM1684X-PCB139-v24-build.md b/docs/BM1684X-PCB139-v24-build.md
+new file mode 100644
+index 00000000..70272cb9
+--- /dev/null
++++ b/docs/BM1684X-PCB139-v24-build.md
+@@ -0,0 +1,85 @@
++# BM1684X PCB139 · v24 固件编译操作
++
++适用于 SM7M V1.0（板号 139），物理 DDR 为 4 × 4 GiB。要做一张刷完就默认使用 16G CPU 内存布局的 SD 卡，进入下述容器后执行 `build_bsp cpu16g`。如果只需要更新 U-Boot 固件，执行 `build_fip cpu16g`。
++
++## 1. 进入编译环境
++
++在本机终端登录编译服务器：
++
++```bash
++ssh lzx@192.168.5.223
++```
++
++在服务器宿主机进入已有容器：
++
++```bash
++docker exec -it -u root -w /workspace bm1684X_v24_04_neutral_bsp bash
++```
++
++在容器中加载 v24 的编译函数。打开新终端或更新编译脚本后，都要重新执行：
++
++```bash
++cd /workspace
++source bootloader-arm64/scripts/envsetup.sh
++```
++
++容器的 `/workspace` 对应宿主机的 `/home/lzx/work/SOPHGO/BM1684/v24/bsp_code`，内核源码位于该目录下的 `linux-arm64`。
++
++## 2. 按所需产物选择一条命令
++
++| 需要的产物 | 139 板默认使用 16G CPU 布局 | 保留原来的内存选择逻辑 |
++| --- | --- | --- |
++| 整套 BSP 和 SD 刷机文件 | `build_bsp cpu16g` | `build_bsp` |
++| 仅 U-Boot、FIP 和 SPI 固件 | `build_fip cpu16g` | `build_fip` |
++
++`cpu16g` 是本次构建的参数。整包构建会重新编译 U-Boot，所以即使之前运行过 `build_fip cpu16g`，做 16G 整包时仍要运行 **`build_bsp cpu16g`**。仅运行 `build_fip` 会更新顶层固件产物，已有的 `sdcard/` 仍属于上一次打包。
++
++## 3. 核对编译结果
++
++编译 16G 版本后，在容器中执行：
++
++```bash
++grep -Fx 'CONFIG_BM1684X_PCB139_CPU16G=y' /workspace/bootloader-arm64/u-boot/build/bm1684/.config
++ls -lh "$OUTPUT_DIR"/{fip.bin,spi_flash_bm1684x.bin,spi_flash.bin}
++```
++
++第一条应打印 `CONFIG_BM1684X_PCB139_CPU16G=y`。如果做的是整包，再核对 Linux 启动镜像里的设备树，以及 SD 包的文件校验值：
++
++```bash
++fdtget -t s "$OUTPUT_DIR/emmcboot.itb" /configurations/config-pcb139-mm1 fdt
++(cd "$OUTPUT_DIR/sdcard" && md5sum -c md5.txt)
++```
++
++预期设备树节点是 `fdt-pcb139-mm1`，清单中的文件应全部显示 `OK`。从服务器取包时，使用本次生成的目录：
++
++```text
++/home/lzx/work/SOPHGO/BM1684/v24/bsp_code/install/soc_bm1684/sdcard/
++```
++
++将该目录**里面的文件**复制到 FAT32 SD 卡根目录。若同级还有旧的 `sdcard.tgz`，以刚完成校验的 `sdcard/` 为准。
++
++## 4. 上板确认自动选择
++
++刷写完成后断电、拔出刷机卡，再从 eMMC 启动。打开 COM15（115200，8N1），让倒计时自然结束。16G 版本在检测到板号 139 时会自动设置 `memory_model=1`，串口应出现：
++
++```text
++booting emmcboot.itb#config-pcb139-mm1
++```
++
++启动早期的 `found dtb@139: bitmain-bm1684x-sm7m-v1.0` 表示 U-Boot 已识别板型。确认 Linux 设备树要看后面的 `booting` 行。如果串口提示 `has no config-pcb139-mm1`，说明当前加载的 eMMC 启动镜像缺少 16G 配置，脚本会回退到 `config-pcb139`；此时应使用第 3 步核对过的整包。
++
++## 打包中断时如何继续
++
++如果已完成前面的编译，随后在 `install packages...` 处报 `Missing /usr/bin/qemu-aarch64-static`，在 **服务器宿主机**执行：
++
++```bash
++docker cp -L /usr/bin/qemu-aarch64-static bm1684X_v24_04_neutral_bsp:/usr/bin/qemu-aarch64-static
++```
++
++回到已经加载过编译环境的**容器终端**继续打包：
++
++```bash
++build_package
++```
++
++`build_package` 会使用已编好的固件。要切换 16G 开关，请回到第 2 步重新构建。
+diff --git a/ramdisk/configs/bm1684/boot.cmd.emmc b/ramdisk/configs/bm1684/boot.cmd.emmc
+index b69f807c..f80ff086 100644
+--- a/ramdisk/configs/bm1684/boot.cmd.emmc
++++ b/ramdisk/configs/bm1684/boot.cmd.emmc
+@@ -17,19 +17,31 @@ load ${devtype} ${devnum}:${distro_bootpart} ${scriptaddr} ${extra_script}
+ source ${scriptaddr}
+ fi
+ 
+-# choose config in itb
+-if test "x${memory_model}" = "x"; then
+-setenv config_sel config-pcb${board_type}
+-else
+-setenv config_sel config-pcb${board_type}-mm${memory_model}
++# Choose the FIT configuration using the detected board type.
++setenv default_config config-pcb${board_type}
++setenv requested_config ${default_config}
++if test "x${memory_model}" != "x"; then
++	if test "${board_type}" != "139" || test "${memory_model}" = "1"; then
++		setenv requested_config ${default_config}-mm${memory_model}
++	fi
+ fi
+ 
+-echo "booting #${config_sel}"
+-load ${devtype} ${devnum}:${distro_bootpart} ${ramdisk_addr_r} emmcboot.itb
+-bm_savelog mmc 0:1 bootlog.log
+-bootm ${ramdisk_addr_r}#${config_sel}
++for boot_image in emmcboot.itb emmcboot.itb.bak; do
++	if load ${devtype} ${devnum}:${distro_bootpart} ${ramdisk_addr_r} ${boot_image}; then
++		setenv config_sel ${requested_config}
+ 
+-echo "emmcboot.itb boot error, use emmcboot.itb.bak"
+-load ${devtype} ${devnum}:${distro_bootpart} ${ramdisk_addr_r} emmcboot.itb.bak
+-bm_savelog mmc 0:1 bootlog.log
+-bootm ${ramdisk_addr_r}#${config_sel}
++		# Older FIT images may lack the SM7M CPU-only configuration.
++		if test "${config_sel}" = "config-pcb139-mm1"; then
++			if fdt addr ${ramdisk_addr_r} && fdt get value cpu_layout_fdt /configurations/${config_sel} fdt; then
++				setenv cpu_layout_fdt
++			else
++				echo "${boot_image} has no ${config_sel}, using ${default_config}"
++				setenv config_sel ${default_config}
++			fi
++		fi
++
++		echo "booting ${boot_image}#${config_sel}"
++		bm_savelog mmc 0:1 bootlog.log
++		bootm ${ramdisk_addr_r}#${config_sel}
++	fi
++done
+diff --git a/ramdisk/configs/bm1684/multi.its b/ramdisk/configs/bm1684/multi.its
+index 5d4165a7..16908c19 100644
+--- a/ramdisk/configs/bm1684/multi.its
++++ b/ramdisk/configs/bm1684/multi.its
+@@ -611,6 +611,17 @@
+ 				algo = "sha1";
+ 			};
+ 		};
++		fdt-pcb139-mm1 {
++			description = "BM1684X SM7M V1.0 CPU-only memory layout";
++			data = /incbin/("./bm1684x_sm7m_v1.0_cpu16g.dtb");
++			type = "flat_dt";
++			arch = "arm64";
++			compression = "none";
++			hash {
++				algo = "sha1";
++			};
++		};
++
+ 	};
+ 
+ 	configurations {
+@@ -1251,5 +1262,17 @@
+ 				sign-images = "fdt", "ramdisk", "kernel";
+ 			};
+ 		};
++		config-pcb139-mm1 {
++			description = "BM1684X SM7M V1.0 CPU-only memory layout";
++			kernel = "kernel";
++			ramdisk = "ramdisk";
++			fdt = "fdt-pcb139-mm1";
++			signature {
++				algo = "sha1,rsa2048";
++				key-name-hint = "vboot";
++				sign-images = "fdt", "ramdisk", "kernel";
++			};
++		};
++
+ 	};
+ };
+diff --git a/scripts/envsetup.sh b/scripts/envsetup.sh
+index 67e31436..a4d77962 100755
+--- a/scripts/envsetup.sh
++++ b/scripts/envsetup.sh
+@@ -144,6 +144,10 @@ function clean_tfa()
+ 
+ function build_uboot()
+ {
++	if [[ $# -gt 1 || ( $# -eq 1 && ( $1 != cpu16g || $PROJECT_NAME != bm1684 ) ) ]]; then
++		echo "Expected no argument, or cpu16g for BM1684X PCB139" >&2
++		return 2
++	fi
+ 	print_notice "Run ${FUNCNAME[0]}() function"
+ 	mkdir -p $OUTPUT_DIR
+ 	mkdir -p $UBOOT_BUILD_DIR
+@@ -151,7 +155,11 @@ function build_uboot()
+ 	pushd $UBOOT_SRC_DIR
+ 
+ 	export KBUILD_OUTPUT=$UBOOT_BUILD_DIR
+-	make ${VENDOR}_${PROJECT_NAME}_defconfig
++	make ${VENDOR}_${PROJECT_NAME}_defconfig &&
++	if [[ ${1:-} == cpu16g ]]; then
++		scripts/config --file "$UBOOT_BUILD_DIR/.config" --enable BM1684X_PCB139_CPU16G &&
++			make olddefconfig
++	fi &&
+ 	make -j$(nproc) all
+ 	ret=$?
+ 	unset KBUILD_OUTPUT
+@@ -179,7 +187,7 @@ function clean_uboot()
+ function build_fip()
+ {
+ 	print_notice "Run ${FUNCNAME[0]}() function"
+-	build_uboot
++	build_uboot "$@"
+ 	ret=$?
+ 	if [ $ret -ne 0 ]; then
+ 		return $ret
+@@ -636,7 +644,7 @@ function clean_ramdisk()
+ function build_bsp_without_package()
+ {
+ 	print_notice "Run ${FUNCNAME[0]}() function"
+-	build_fip &&
++	build_fip "$@" &&
+ 
+ 	build_kernel rebuild &&
+ 	build_ramdisk uclibc emmc &&
+@@ -669,7 +677,7 @@ function build_package()
+ function build_bsp()
+ {
+ 	print_notice "Run ${FUNCNAME[0]}() function"
+-	build_bsp_without_package
++	build_bsp_without_package "$@" &&
+ 	build_package
+ }
+ 
+diff --git a/u-boot/board/bitmain/bm1684/Kconfig b/u-boot/board/bitmain/bm1684/Kconfig
+index 62901b67..ac9f889f 100644
+--- a/u-boot/board/bitmain/bm1684/Kconfig
++++ b/u-boot/board/bitmain/bm1684/Kconfig
+@@ -9,4 +9,10 @@ config SYS_VENDOR
+ config SYS_CONFIG_NAME
+ 	default "bitmain_bm1684"
+ 
++config BM1684X_PCB139_CPU16G
++	bool "Select the CPU-only 16 GiB layout for BM1684X PCB139"
++	help
++	  Set memory_model=1 when U-Boot detects the SM7M V1.0 board so
++	  the eMMC boot script selects the config-pcb139-mm1 FIT configuration.
++
+ endif
+diff --git a/u-boot/board/bitmain/bm1684/board.c b/u-boot/board/bitmain/bm1684/board.c
+index 844914ff..daccb3d5 100644
+--- a/u-boot/board/bitmain/bm1684/board.c
++++ b/u-boot/board/bitmain/bm1684/board.c
+@@ -441,6 +441,8 @@ static void select_board(void)
+ 		env_set("dtb_name", "bm1684x_sm7m_v0.0_cust_v1.dtb");
+ 		break;
+ 	case BM1684X_SM7M_V1_0:
++		if (IS_ENABLED(CONFIG_BM1684X_PCB139_CPU16G))
++			env_set("memory_model", "1");
+ 		env_set("dtb_name", "bm1684x_sm7m_v1.0.dtb");
+ 		mmio_setbits_32(0x50029000, 0x960);
+ 		mmio_setbits_32(0x50029004, 0xFA0);

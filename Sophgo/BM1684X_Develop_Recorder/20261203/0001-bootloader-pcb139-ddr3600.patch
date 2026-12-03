@@ -1,0 +1,36 @@
+From afc37b109c9b8250264f63ce7303a4dd9fadc614 Mon Sep 17 00:00:00 2001
+From: "peiqin.Qiu" <qiupeiqin@cs-t.cn>
+Date: Thu, 3 Dec 2026 14:40:59 +0800
+Subject: [PATCH] tf-a: set the LPDDR frequency to 3600M on BM1684X PCB139
+
+Give SM7M V1.0 its own DDR initialization case. Keep the rank 2+2
+configuration and select FREQ_3600M for either Linux memory layout.
+
+To rebuild the firmware containing BL2, run from /workspace in the
+v24 BSP container:
+  source bootloader-arm64/scripts/envsetup.sh
+  build_fip
+
+diff --git a/trusted-firmware-a/plat/bitmain/bm1684/lpddr.c b/trusted-firmware-a/plat/bitmain/bm1684/lpddr.c
+index 1853eaaa..76ec7f34 100644
+--- a/trusted-firmware-a/plat/bitmain/bm1684/lpddr.c
++++ b/trusted-firmware-a/plat/bitmain/bm1684/lpddr.c
+@@ -873,7 +873,6 @@ void bm_ddr_init_asic(void)
+ 	case BM1684X_SM7M_V0_0_RB:
+ 	case BM1684X_SM7M_V0_0_RB_CTRL:
+ 	case BM1684X_SM7M_V0_0_CUST_V1:
+-	case BM1684X_SM7M_V1_0:
+ 	case BM1684X_SM7M_V1_2:
+ 	case BM1684_SE5_V1_3:
+ 	case BM1684_SE5_V1_4:
+@@ -888,6 +887,10 @@ void bm_ddr_init_asic(void)
+ 		rank = GROUP_RANK(RANK2, RANK2);
+ 		freq = FREQ_4000M;
+ 		break;
++	case BM1684X_SM7M_V1_0:
++		rank = GROUP_RANK(RANK2, RANK2);
++		freq = FREQ_3600M;
++		break;
+ 	case BM1684_EVB_V1_2:
+ 		rank = GROUP_RANK(RANK1, RANK2);
+ 		freq = FREQ_4000M;

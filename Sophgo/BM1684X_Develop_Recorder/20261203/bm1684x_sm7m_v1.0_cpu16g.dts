@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: GPL-2.0
+#include "bm1684x_sm7m_v1.0.dts"
+
+/* Return the accelerator ION heaps to Linux and retain firmware reservations. */
+/delete-node/ &ion_for_npu;
+/delete-node/ &ion_for_vpu;
+/delete-node/ &ion_for_vpp;
+
+/ {
+	/delete-node/ bitmain-ion;
+
+	info {
+		sophgo,memory-layout = "cpu-only";
+	};
+};
+
+&tpu {
+	status = "disabled";
+	/delete-property/ memory-region;
+};
+
+&vpp {
+	status = "disabled";
+};
+
+&vpu {
+	status = "disabled";
+};
+
+&jpu {
+	status = "disabled";
+};

@@ -1,0 +1,47 @@
+echo BM1684 boot script
+
+# check misc partition for OTA
+mmcbcbx boot-recovery mmc 0 recovery is_recovery
+mmcbcbx ota mmc 0 load_partition ota_path
+if test $is_recovery = boot-recovery;then load ${devtype} ${devnum}:${load_partition} ${scriptaddr} /${ota_path}/boot.scr; source ${scriptaddr};fi
+
+# set kernel cmdline
+setenv bootargs console=$consoledev,$baudrate $othbootargs
+
+# try to load extra command, get memory model
+setenv extra_script extra-${board_type}.scr
+
+if test -e ${devtype} ${devnum}:${distro_bootpart} ${extra_script}; then
+echo 'loading' ${extra_script}
+load ${devtype} ${devnum}:${distro_bootpart} ${scriptaddr} ${extra_script}
+source ${scriptaddr}
+fi
+
+# Choose the FIT configuration using the detected board type.
+setenv default_config config-pcb${board_type}
+setenv requested_config ${default_config}
+if test "x${memory_model}" != "x"; then
+	if test "${board_type}" != "139" || test "${memory_model}" = "1"; then
+		setenv requested_config ${default_config}-mm${memory_model}
+	fi
+fi
+
+for boot_image in emmcboot.itb emmcboot.itb.bak; do
+	if load ${devtype} ${devnum}:${distro_bootpart} ${ramdisk_addr_r} ${boot_image}; then
+		setenv config_sel ${requested_config}
+
+		# Older FIT images may lack the SM7M CPU-only configuration.
+		if test "${config_sel}" = "config-pcb139-mm1"; then
+			if fdt addr ${ramdisk_addr_r} && fdt get value cpu_layout_fdt /configurations/${config_sel} fdt; then
+				setenv cpu_layout_fdt
+			else
+				echo "${boot_image} has no ${config_sel}, using ${default_config}"
+				setenv config_sel ${default_config}
+			fi
+		fi
+
+		echo "booting ${boot_image}#${config_sel}"
+		bm_savelog mmc 0:1 bootlog.log
+		bootm ${ramdisk_addr_r}#${config_sel}
+	fi
+done

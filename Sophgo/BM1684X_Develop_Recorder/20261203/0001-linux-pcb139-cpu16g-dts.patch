@@ -1,0 +1,66 @@
+From ee96452e96c4152d54abf1db867013b9ec2c71a6 Mon Sep 17 00:00:00 2001
+From: "peiqin.Qiu" <qiupeiqin@cs-t.cn>
+Date: Thu, 3 Dec 2026 14:40:35 +0800
+Subject: [PATCH] arm64: dts: add a 16 GiB CPU memory layout for BM1684X PCB139
+
+Add a CPU-only variant of the SM7M V1.0 device tree to the BM1684 DTB
+build list. Release the NPU, VPU and VPP ION heaps to Linux, disable
+the TPU, VPU, VPP and JPU, and retain the firmware reservations.
+
+From /workspace in the v24 BSP container, run:
+  source bootloader-arm64/scripts/envsetup.sh
+  build_bsp cpu16g
+
+The eMMC FIT includes both device trees. PCB139 selects the CPU-only
+tree through config-pcb139-mm1.
+
+diff --git a/arch/arm64/boot/dts/bitmain/Makefile b/arch/arm64/boot/dts/bitmain/Makefile
+index d62621217..8317fd10d 100644
+--- a/arch/arm64/boot/dts/bitmain/Makefile
++++ b/arch/arm64/boot/dts/bitmain/Makefile
+@@ -24,6 +24,7 @@ dtb-$(CONFIG_ARCH_BM1684) += bm1684_evb_v1.2.dtb \
+ 				bm1684x_se7_v1.dtb	\
+ 				bm1684x_se7_v2.0.dtb	\
+ 				bm1684x_sm7m_v1.0.dtb \
++				bm1684x_sm7m_v1.0_cpu16g.dtb \
+ 				bm1684x_sm7m_v1.2.dtb \
+ 				bm1684x_sm7_airbox.dtb \
+ 				bm1684x_m2_cust02_v0.0.dtb \
+diff --git a/arch/arm64/boot/dts/bitmain/bm1684x_sm7m_v1.0_cpu16g.dts b/arch/arm64/boot/dts/bitmain/bm1684x_sm7m_v1.0_cpu16g.dts
+new file mode 100644
+index 000000000..d55867fd9
+--- /dev/null
++++ b/arch/arm64/boot/dts/bitmain/bm1684x_sm7m_v1.0_cpu16g.dts
+@@ -0,0 +1,32 @@
++// SPDX-License-Identifier: GPL-2.0
++#include "bm1684x_sm7m_v1.0.dts"
++
++/* Return the accelerator ION heaps to Linux and retain firmware reservations. */
++/delete-node/ &ion_for_npu;
++/delete-node/ &ion_for_vpu;
++/delete-node/ &ion_for_vpp;
++
++/ {
++	/delete-node/ bitmain-ion;
++
++	info {
++		sophgo,memory-layout = "cpu-only";
++	};
++};
++
++&tpu {
++	status = "disabled";
++	/delete-property/ memory-region;
++};
++
++&vpp {
++	status = "disabled";
++};
++
++&vpu {
++	status = "disabled";
++};
++
++&jpu {
++	status = "disabled";
++};
