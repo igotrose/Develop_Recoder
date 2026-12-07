@@ -1,0 +1,14 @@
+#include "rockchip_rv1126b_dv_debug_defconfig"
+# BR2_PACKAGE_ROCKCHIP_TEST is not set
+# BR2_PACKAGE_SAMPLES is not set
+# BR2_PACKAGE_DHRYSTONE is not set
+# BR2_PACKAGE_MEMTESTER is not set
+# BR2_PACKAGE_STRESSAPPTEST is not set
+# BR2_PACKAGE_IPERF is not set
+BR2_ROOTFS_POST_BUILD_SCRIPT="board/rockchip/common/post-build.sh board/rockchip/rv1126b/post-build-common.sh board/rockchip/rv1126b/post-build-release.sh"
+BR2_TARGET_ROOTFS_SQUASHFS4_XZ=y
+# BR2_TARGET_GENERIC_REMOUNT_ROOTFS_RW is not set
+BR2_TARGET_ROOTFS_SQUASHFS=y
+BR2_ROOTFS_POST_FAKEROOT_SCRIPT="board/rockchip/rv1126b/deduplicate-iq.sh board/rockchip/rv1126b/prepare-readonly-root.sh"
+BR2_TARGET_ROOTFS_TAR=y
+BR2_ROOTFS_POST_IMAGE_SCRIPT="board/rockchip/rv1126b/pack-emmc-iq.sh"

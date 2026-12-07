@@ -23,6 +23,7 @@ Develop_Recoder/
 原目录和历史记录保持原位，继续沿用各平台现有结构。
 
 - [Rockchip](Rockchip/)
+  - [RV1126B 开发记录](Rockchip/RV1126B/rv1126b.md)
 - [Sophgo](Sophgo/)
 - [Espressif](Espressif/)
 - [HiChip](HiChip/)
