@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+case "${1:-start}" in start) ;; *) exit 0 ;; esac
+
+mountpoint -q /userdata || { echo "userdata is not mounted" >&2; exit 1; }
+umask 077
+mkdir -p /userdata/cfg /userdata/system
+if [ -L /etc/dropbear ] && [ "$(readlink /etc/dropbear)" = /userdata/system/dropbear ]; then
+    mkdir -p /userdata/system/dropbear
+fi
+conf=/userdata/cfg/wpa_config.conf
+if [ ! -e "$conf" ]; then
+    seed=$(mktemp /userdata/cfg/.wpa.XXXXXX)
+    trap 'rm -f "$seed"' EXIT
+    cat /usr/share/wpa_supplicant.default.conf > "$seed"
+    ln "$seed" "$conf" || test -f "$conf"
+fi
+
+# Keep directory ownership, permissions and vendor defaults on first boot.
+for name in db lib; do
+    state=/userdata/system/var-$name
+    if [ ! -d "$state" ]; then
+        tmp=$(mktemp -d /userdata/system/.var-"$name".XXXXXX)
+        if cp -a "/var/$name" "$tmp/state"; then
+            mv -T "$tmp/state" "$state"
+        fi
+        rmdir "$tmp"
+        test -d "$state"
+    fi
+    mountpoint -q "/var/$name" || mount -n -o bind "$state" "/var/$name"
+done

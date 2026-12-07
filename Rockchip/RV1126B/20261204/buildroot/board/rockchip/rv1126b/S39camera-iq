@@ -1,0 +1,16 @@
+#!/bin/sh
+
+case "${1:-start}" in
+    start)
+        for partition in /sys/class/block/mmcblk*p*/uevent; do
+            grep -qx 'PARTNAME=camera_iq' "$partition" 2>/dev/null || continue
+            node=${partition%/uevent}
+            device=/dev/${node##*/}
+            mount -t squashfs -o ro,nosuid,nodev,noexec "$device" /etc/iqfiles
+            exit $?
+        done
+        echo 'camera_iq partition missing; camera tuning unavailable' >&2
+        exit 1
+        ;;
+    stop) umount /etc/iqfiles ;;
+esac

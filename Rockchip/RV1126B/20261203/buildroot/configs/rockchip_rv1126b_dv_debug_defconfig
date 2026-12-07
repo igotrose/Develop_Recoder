@@ -1,0 +1,6 @@
+#include "rockchip_rv1126b_dv_defconfig"
+# BR2_PACKAGE_RKWIFIBT_APP is not set
+# BR2_PACKAGE_BLUEZ_ALSA is not set
+# BR2_PACKAGE_BLUEZ5_UTILS is not set
+BR2_PACKAGE_RKWIFIBT=y
+BR2_ROOTFS_POST_BUILD_SCRIPT="board/rockchip/common/post-build.sh board/rockchip/rv1126b/post-build-common.sh"
