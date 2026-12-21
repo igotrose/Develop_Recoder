@@ -7,7 +7,7 @@
 | 项目 | 工作范围 | 问题索引 | 相关厂商 |
 | --- | --- | --- | --- |
 | [Voice Lab ESP32](voice-lab-esp32/README.md) | 团队项目，主要负责 ESP 设备端 | [问题记录](voice-lab-esp32/issues/README.md) | [Espressif](../Espressif/) |
-| [视频检测 Demo](1684x-ep-demo/README.md) | RK3588 + BM1684X 视频处理、推理和展示 | [问题记录](1684x-ep-demo/issues/README.md) | [Rockchip](../Rockchip/)、[Sophgo](../Sophgo/) |
+| [BM1684X EP Demo](1684x-ep-demo/README.md) | RK3588 + BM1684X 算法迁移、编解码、多卡调度与[实机验证](1684x-ep-demo/review.md) | [问题记录](1684x-ep-demo/issues/README.md) | [Rockchip](../Rockchip/)、[Sophgo](../Sophgo/) |
 
 ## 新项目怎么建
 

@@ -25,6 +25,8 @@ Develop_Recoder/
 - [Rockchip](Rockchip/)
   - [RV1126B 开发记录](Rockchip/RV1126B/rv1126b.md)
 - [Sophgo](Sophgo/)
+  - [BM1684X 开发记录](Sophgo/BM1684X_Develop_Recorder/bm1684x.md)
+  - [V26 ZX 系统 OTA](Sophgo/BM1684X_Develop_Recorder/20261219/OTA/README.md) · [设备运维与原机恢复](Sophgo/BM1684X_Develop_Recorder/20261219/Ops/README.md)
 - [Espressif](Espressif/)
 - [HiChip](HiChip/)
 - [ChinaMobile](ChinaMobile/)
@@ -34,7 +36,7 @@ Develop_Recoder/
 
 - [项目索引与归档规则](Projects/README.md)
 - [Voice Lab ESP32](Projects/voice-lab-esp32/README.md)
-- [RK3588 + BM1684X 视频检测](Projects/1684x-ep-demo/README.md)
+- [RK3588 + BM1684X EP Demo](Projects/1684x-ep-demo/README.md) · [移植与板测](Projects/1684x-ep-demo/review.md)
 
 ## 记录放哪里
 
