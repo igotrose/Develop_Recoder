@@ -1,0 +1,61 @@
+/dev/v4l-subdev2 m00_b_sc235hgs 4-0030
+ISP32 normal 60 fps IQ=/etc/iqfiles/sc235hgs_ZC-XT01_default.bin
+rkaiq log level ff0
+/dev/video11 rkisp_mainpath
+1600x1200 NV12 stride=1600 size=2880000 planes=1
+frame=1 seq=0 ts_us=10340248 bytes=2880000 gaps=0 errors=0
+frame=2 seq=1 ts_us=10357077 bytes=2880000 gaps=0 errors=0
+frame=3 seq=2 ts_us=10374180 bytes=2880000 gaps=0 errors=0
+AIQ frame=15 exp=900 gain32=182 wb=0 1.892 1.000 1.000 1.857 interval=1/60
+AIQ frame=60 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+frame=100 seq=99 ts_us=11990404 bytes=2880000 gaps=0 errors=0
+AIQ frame=120 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+AIQ frame=180 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+frame=200 seq=199 ts_us=13657083 bytes=2880000 gaps=0 errors=0
+AIQ frame=240 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+AIQ frame=300 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+frame=300 seq=299 ts_us=15323748 bytes=2880000 gaps=0 errors=0
+AIQ frame=360 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+frame=400 seq=399 ts_us=16990415 bytes=2880000 gaps=0 errors=0
+AIQ frame=420 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+AIQ frame=480 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+frame=500 seq=499 ts_us=18657082 bytes=2880000 gaps=0 errors=0
+AIQ frame=540 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+AIQ frame=600 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+frame=600 seq=599 ts_us=20323749 bytes=2880000 gaps=0 errors=0
+AIQ frame=660 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+frame=700 seq=699 ts_us=21990414 bytes=2880000 gaps=0 errors=0
+AIQ frame=720 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+AIQ frame=780 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+frame=800 seq=799 ts_us=23657209 bytes=2880000 gaps=0 errors=0
+AIQ frame=840 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+AIQ frame=900 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+frame=900 seq=899 ts_us=25323750 bytes=2880000 gaps=0 errors=0
+AIQ frame=960 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+frame=1000 seq=999 ts_us=26990416 bytes=2880000 gaps=0 errors=0
+AIQ frame=1020 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+AIQ frame=1080 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+frame=1100 seq=1099 ts_us=28657070 bytes=2880000 gaps=0 errors=0
+AIQ frame=1140 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+AIQ frame=1200 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+frame=1200 seq=1199 ts_us=30323735 bytes=2880000 gaps=0 errors=0
+AIQ frame=1260 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+frame=1300 seq=1299 ts_us=31990416 bytes=2880000 gaps=0 errors=0
+AIQ frame=1320 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+AIQ frame=1380 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+frame=1400 seq=1399 ts_us=33657084 bytes=2880000 gaps=0 errors=0
+AIQ frame=1440 exp=900 gain32=193 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+AIQ frame=1500 exp=900 gain32=211 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+frame=1500 seq=1499 ts_us=35323751 bytes=2880000 gaps=0 errors=0
+AIQ frame=1560 exp=900 gain32=184 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+frame=1600 seq=1599 ts_us=36990418 bytes=2880000 gaps=0 errors=0
+AIQ frame=1620 exp=900 gain32=184 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+AIQ frame=1680 exp=900 gain32=184 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+frame=1700 seq=1699 ts_us=38657082 bytes=2880000 gaps=0 errors=0
+AIQ frame=1740 exp=900 gain32=184 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+AIQ frame=1800 exp=900 gain32=184 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+frame=1800 seq=1799 ts_us=40323751 bytes=2880000 gaps=0 errors=0
+AIQ frame=1801 exp=900 gain32=184 wb=0 1.867 1.000 1.000 1.872 interval=1/60
+frame=1801 seq=1800 ts_us=40340423 bytes=2880000 gaps=0 errors=0
+MessageParser process loop exit!
+frames=1801 fps=60.000 min_us=16244 max_us=17103 gaps=0 errors=0

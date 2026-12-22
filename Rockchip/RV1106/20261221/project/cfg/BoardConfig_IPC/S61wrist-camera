@@ -1,0 +1,14 @@
+#!/bin/sh
+# Register the raw capture pipeline without starting the EVB IPC application.
+[ "$1" = start ] || exit 0
+set -eu
+cd /oem/usr/ko
+for k in rk_dvbm video_rkcif video_rkisp phy-rockchip-csi2-dphy-hw phy-rockchip-csi2-dphy sc235hgs; do
+    [ -d "/sys/module/$(echo "$k" | tr - _)" ] || insmod "./$k.ko"
+done
+if [ ! -L /sys/bus/i2c/devices/4-0030/driver ]; then
+    echo "Wrist R1: SC235HGS probe failed" >&2
+    exit 1
+fi
+p=/sys/module/video_rkcif/parameters/clr_unready_dev
+if [ -w "$p" ]; then echo 1 > "$p"; fi

@@ -1,0 +1,96 @@
+#!/bin/sh
+# Credentials, host identity and IPv4 settings belong to this board.
+set -eu
+umask 077
+cfg=/etc/wrist-net
+run=/run/wrist-net
+case "${1:-}" in
+    start)
+        [ -f "$cfg/enabled" ] || exit 0
+        [ -s "$cfg/wpa.conf" ] && [ -s "$cfg/authorized_keys" ] || exit 1
+        mkdir -p "$run"
+        [ ! -e "$run/wpa.pid" ] || exit 0
+        setsid "$0" connect </dev/null >"$run/start.log" 2>&1 &
+        exit 0 ;;
+    connect)
+        if [ -e "$cfg/skip-usb" ]; then
+            # Wait for the gadget to settle before deciding whether to join.
+            sleep 8
+            state=$(cat /sys/class/udc/*/state)
+            if [ "$state" != "not attached" ]; then
+                echo "USB state $state, skipping Wi-Fi"
+                exit 0
+            fi
+        fi
+        # Consume the flag before association to avoid brownout reboot loops.
+        mv "$cfg/enabled" "$cfg/starting"
+        sync ;;
+    *) exit 0 ;;
+esac
+
+# The vendor adbd opens a second TCP transport. Never join with it exposed.
+if grep -qi ':15B3 .* 0A ' /proc/net/tcp; then
+    echo "TCP ADB still enabled, refusing wireless association"
+    exit 1
+fi
+chmod 700 "$cfg" "$run"
+chmod 600 "$cfg/wpa.conf" "$cfg/authorized_keys"
+cp "$cfg/authorized_keys" "$run/authorized_keys"
+if [ ! -s "$cfg/hostkey" ]; then
+    dropbearkey -t ed25519 -f "$cfg/hostkey" >/dev/null
+fi
+chmod 600 "$cfg/hostkey"
+limit-tx
+limit-tx get
+wpa_supplicant -B -Dnl80211 -iwlan0 -c "$cfg/wpa.conf" -O "$run/ctrl" -P "$run/wpa.pid" >/dev/null 2>&1
+cleanup() {
+    if [ -f "$run/wpa.pid" ]; then
+        wpa_cli -p "$run/ctrl" -i wlan0 terminate >/dev/null 2>&1 || :
+    fi
+}
+trap cleanup EXIT
+i=0
+until wpa_cli -p "$run/ctrl" -i wlan0 status | grep -q '^wpa_state=COMPLETED$'; do
+    i=$((i+1))
+    [ "$i" -lt 30 ] || { echo "Association timed out"; exit 1; }
+    sleep 1
+done
+limit-tx get
+if [ -f "$cfg/ipv4" ]; then
+    # Address, netmask, gateway, primary DNS and optional secondary DNS.
+    read -r addr mask gateway dns1 dns2 < "$cfg/ipv4"
+    for ip in "$addr" "$mask" "$gateway" "$dns1" ${dns2:+"$dns2"}; do
+        echo "$ip" | awk -F. '
+            NF != 4 {exit 1}
+            {for (i=1;i<=4;i++) if ($i !~ /^[0-9]+$/ || $i > 255) exit 1}
+        ' || { echo "Invalid IPv4 configuration"; exit 1; }
+    done
+    if ! busybox arping -D -I wlan0 -c 3 -w 4 "$addr"; then
+        echo "Address conflict or ARP probe failed. Skipping static IP."
+        exit 1
+    fi
+    ifconfig wlan0 "$addr" netmask "$mask" up
+    route add default gw "$gateway" dev wlan0
+    {
+        printf 'nameserver %s # wlan0\n' "$dns1"
+        if [ -n "$dns2" ]; then printf 'nameserver %s # wlan0\n' "$dns2"; fi
+    } > /etc/resolv.conf
+    echo "Static IPv4 $addr"
+else
+    udhcpc -n -t 4 -T 2 -i wlan0 -p "$run/dhcp.pid"
+fi
+ifconfig wlan0 | grep -q 'inet addr:'
+dropbear -j -k -r "$cfg/hostkey" -D "$run" -l wlan0 -p 22 -P "$run/ssh.pid" </dev/null
+sleep 1
+kill -0 "$(cat "$run/ssh.pid")"
+trap - EXIT
+mv "$cfg/starting" "$cfg/enabled"
+sync
+echo "Wi-Fi and key-only SSH ready"
+# Some bench adapters only have the board TX wire connected.
+if [ -c /dev/console ]; then
+    ip=$(ifconfig wlan0 | awk '/inet addr:/ {sub(/^addr:/, "", $2); print $2; exit}')
+    if [ -n "$ip" ]; then
+        echo "IP $ip" > /dev/console || :
+    fi
+fi

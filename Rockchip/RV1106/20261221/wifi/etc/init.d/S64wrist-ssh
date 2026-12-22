@@ -1,0 +1,14 @@
+#!/bin/sh
+# Local, key-only fallback for USB ADB forwarding when WLAN is unavailable.
+[ "$1" = start ] || exit 0
+set -eu
+umask 077
+cfg=/etc/wrist-net
+run=/run/wrist-ssh
+[ -s "$cfg/authorized_keys" ] && [ -s "$cfg/hostkey" ] || exit 0
+mkdir -p "$run"
+chmod 700 "$run"
+cp "$cfg/authorized_keys" "$run/authorized_keys"
+chmod 600 "$run/authorized_keys"
+if [ -s "$run/pid" ] && kill -0 "$(cat "$run/pid")" 2>/dev/null; then exit 0; fi
+dropbear -j -k -r "$cfg/hostkey" -D "$run" -p 127.0.0.1:2202 -P "$run/pid" </dev/null >"$run/log" 2>&1

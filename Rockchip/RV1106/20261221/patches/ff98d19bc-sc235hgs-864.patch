@@ -1,0 +1,203 @@
+From ff98d19bc273a1f4df73486f7f60ff26a08e46ef Mon Sep 17 00:00:00 2001
+From: Peiqin Qiu <qiu@sophworks.com>
+Date: Mon, 21 Dec 2026 03:33:23 +0000
+Subject: [PATCH] media: i2c: use the XT01 864 Mbps SC235HGS timing on Wrist R1
+
+Use the Zhongcai 0x6d table with the 24 MHz clock. Report 1920 pixel periods per line at 172.8 MHz and separate the 1200 sensor ticks from HBLANK. Preserve the 18-line guard and let V4L2 own stream start. Tested 20, 30 and 60 fps with ISP and RAW on the R1.
+---
+ drivers/media/i2c/sc235hgs.c | 88 ++++++++++++++++++++----------------
+ 1 file changed, 49 insertions(+), 39 deletions(-)
+
+diff --git a/drivers/media/i2c/sc235hgs.c b/drivers/media/i2c/sc235hgs.c
+index b5f3b77d5..ae9604f54 100644
+--- a/drivers/media/i2c/sc235hgs.c
++++ b/drivers/media/i2c/sc235hgs.c
+@@ -3,14 +3,9 @@
+  * sc235hgs driver（星豚腕部 R1）
+  *
+  * 以 Rockchip sc2336 驱动（Copyright (C) 2022 Rockchip Electronics Co., Ltd.）为框架改写。
+- * 基础表来自模组厂中彩 SC235HGS_2L_1600x1200_RAW10_11_60_OK.ini（V20260917）。
+- * 曝光、增益、上电时序按思特威《SC235HGS 数据手册 V1.0》。
+- * 24 MHz MCLK、2-lane MIPI、1600x1200 RAW10 BGGR。原表实测 20 fps。
+- * R1 采用本机上电读回的 PLL 和 0x4837 值，HTS 1280，实测每秒 75000 行。
+- * VTS 3750/2500/1250 对应 20/30/60 fps。外触发参数也以新行时间为准。
+- *
+- * V0.0X02.0X00 switch frame rate by VTS
+- * V0.0X01.0X00 first version
++ * 中彩 XT01 V01P08_20261120 (0x301f=0x6d), 24 MHz MCLK, 2 x 864 Mbps.
++ * 1600x1200 RAW10 BGGR. 108 MHz / 1200 ticks = 90000 lines/s.
++ * VTS 4500/3000/1500 for 20/30/60 fps.
+  */
+ 
+ #include <linux/clk.h>
+@@ -32,15 +27,16 @@
+ #include <media/v4l2-ctrls.h>
+ #include <media/v4l2-subdev.h>
+ 
+-#define DRIVER_VERSION			KERNEL_VERSION(0, 0x02, 0x00)
++#define DRIVER_VERSION			KERNEL_VERSION(0, 0x03, 0x00)
+ 
+ #define SC235HGS_NAME			"sc235hgs"
+ #define SC235HGS_LANES			2
+ #define SC235HGS_BITS_PER_SAMPLE	10
+-/* Two pixels per HTS tick. 1280 / 96 MHz = 2560 / 192 Mpix/s. */
+-#define SC235HGS_HTS                    1280
+-#define SC235HGS_LINE_RATE              75000
+-#define SC235HGS_PIXEL_RATE             (2 * SC235HGS_HTS * SC235HGS_LINE_RATE)
++/* 0x320c/d counts sensor ticks. V4L2 reports the line length in pixels. */
++#define SC235HGS_HTS                    1200
++#define SC235HGS_LINE_RATE              90000
++#define SC235HGS_LINE_PIXELS            1920
++#define SC235HGS_PIXEL_RATE             (SC235HGS_LINE_PIXELS * SC235HGS_LINE_RATE)
+ #define SC235HGS_VTS_MIN                (SC235HGS_LINE_RATE / 60)
+ #define SC235HGS_LINK_FREQ              ((s64)SC235HGS_PIXEL_RATE * \
+ 					 SC235HGS_BITS_PER_SAMPLE / (2 * SC235HGS_LANES))
+@@ -182,11 +178,7 @@ struct sc235hgs {
+ 
+ #define to_sc235hgs(sd) container_of(sd, struct sc235hgs, subdev)
+ 
+-/*
+- * R1 timing overrides the original PLL, HTS and MIPI timing below.
+- * 中彩 SC235HGS_2L_1600x1200_RAW10_11_60_OK.ini [FullModeParams]，
+- * 去掉末行开流（0x2100=1，由 s_stream 写），软复位后加 10 ms 等待。
+- */
++/* XT01 0x6d, standby until V4L2 controls and trigger settings are applied. */
+ static const struct regval sc235hgs_linear_10_1600x1200_regs[] = {
+ 	{0x2103, 0x01},
+ 	{REG_DELAY, 10},
+@@ -196,14 +188,33 @@ static const struct regval sc235hgs_linear_10_1600x1200_regs[] = {
+ 	{0x300c, 0x08},
+ 	{0x3018, 0x3a},
+ 	{0x3019, 0x0c},
+-	{0x301f, 0x42},
++	{0x301f, 0x6d},
++	{0x3037, 0x00},
+ 	{0x3043, 0x10},
+ 	{0x3058, 0x10},
+ 	{0x3059, 0x32},
+ 	{0x305a, 0x44},
+ 	{0x3062, 0x00},
++	{0x3200, 0x00},
++	{0x3201, 0x00},
++	{0x3202, 0x00},
++	{0x3203, 0x00},
++	{0x3204, 0x06},
++	{0x3205, 0x4f},
++	{0x3206, 0x04},
++	{0x3207, 0xbf},
++	{0x3208, 0x06},
++	{0x3209, 0x40},
++	{0x320a, 0x04},
++	{0x320b, 0xb0},
+ 	{0x320c, SC235HGS_HTS >> 8},
+ 	{0x320d, SC235HGS_HTS & 0xff},
++	{0x320e, 0x05},
++	{0x320f, 0xdc},
++	{0x3210, 0x00},
++	{0x3211, 0x08},
++	{0x3212, 0x00},
++	{0x3213, 0x08},
+ 	{0x321f, 0x0b},
+ 	{0x322f, 0x00},
+ 	{0x3231, 0x00},
+@@ -300,7 +311,7 @@ static const struct regval sc235hgs_linear_10_1600x1200_regs[] = {
+ 	{0x3634, 0x04},
+ 	{0x3636, 0x0f},
+ 	{0x3637, 0x49},
+-	{0x3639, 0xce},
++	{0x3639, 0x4e},
+ 	{0x363a, 0x80},
+ 	{0x363b, 0x05},
+ 	{0x363c, 0x0f},
+@@ -309,11 +320,12 @@ static const struct regval sc235hgs_linear_10_1600x1200_regs[] = {
+ 	{0x363f, 0x05},
+ 	{0x3648, 0x4b},
+ 	{0x364a, 0x24},
+-	{0x3660, 0x02},
+-	{0x3661, 0x06},
+-	{0x3662, 0x06},
+-	{0x3663, 0x0b},
+-	{0x3664, 0x26},
++	{0x3654, 0x40},
++	{0x3660, 0x82},
++	{0x3661, 0x86},
++	{0x3662, 0x86},
++	{0x3663, 0x8b},
++	{0x3664, 0xa6},
+ 	{0x3665, 0x80},
+ 	{0x3666, 0x88},
+ 	{0x3667, 0x98},
+@@ -338,10 +350,10 @@ static const struct regval sc235hgs_linear_10_1600x1200_regs[] = {
+ 	{0x36c9, 0x98},
+ 	{0x36ca, 0x80},
+ 	{0x36cb, 0x88},
+-	{0x36ea, 0x0b},
++	{0x36ea, 0x0c},
+ 	{0x36eb, 0x0c},
+-	{0x36ec, 0x4b},
+-	{0x36ed, 0x18},
++	{0x36ec, 0x43},
++	{0x36ed, 0x08},
+ 	{0x3718, 0x04},
+ 	{0x3719, 0x06},
+ 	{0x3722, 0x08},
+@@ -363,10 +375,10 @@ static const struct regval sc235hgs_linear_10_1600x1200_regs[] = {
+ 	{0x37d3, 0x88},
+ 	{0x37d4, 0x80},
+ 	{0x37d5, 0x88},
+-	{0x37fa, 0x03},
++	{0x37fa, 0x09},
+ 	{0x37fb, 0xa2},
+ 	{0x37fc, 0x00},
+-	{0x37fd, 0x1a},
++	{0x37fd, 0x0a},
+ 	{0x3900, 0x1d},
+ 	{0x3903, 0x40},
+ 	{0x3904, 0x0e},
+@@ -379,8 +391,8 @@ static const struct regval sc235hgs_linear_10_1600x1200_regs[] = {
+ 	{0x3a80, 0xa0},
+ 	{0x3c0a, 0x2a},
+ 	{0x3e00, 0x00},
+-	{0x3e01, 0x4d},
+-	{0x3e02, 0x00},
++	{0x3e01, 0x5d},
++	{0x3e02, 0x60},
+ 	{0x3e03, 0x0b},
+ 	{0x3e08, 0x00},
+ 	{0x3e09, 0x20},
+@@ -401,9 +413,7 @@ static const struct regval sc235hgs_linear_10_1600x1200_regs[] = {
+ 	{0x4372, 0x18},
+ 	{0x4373, 0x38},
+ 	{0x4424, 0x02},
+-	{0x4800, 0x24},
+-	{0x4816, 0x21},
+-	{0x4837, 0x1e},
++	{0x4837, 0x13},
+ 	{0x5000, 0x3e},
+ 	{0x5011, 0x00},
+ 	{0x5016, 0x02},
+@@ -414,8 +424,8 @@ static const struct regval sc235hgs_linear_10_1600x1200_regs[] = {
+ 	{0x5105, 0x0a},
+ 	{0x510d, 0x33},
+ 	{0x550f, 0x58},
+-	{0x36e9, 0x00},
+-	{0x37f9, 0x04},
++	{0x36e9, 0x03},
++	{0x37f9, 0x03},
+ 	{REG_NULL, 0x00},
+ };
+ 
+@@ -423,8 +433,8 @@ static const struct sc235hgs_mode supported_modes[] = {
+ 	{
+ 		.width = 1600,
+ 		.height = 1200,
+-		.exp_def = 0x4d0,
+-		.hts_def = 2 * SC235HGS_HTS,
++		.exp_def = SC235HGS_VTS_MIN - SC235HGS_EXPOSURE_MARGIN,
++		.hts_def = SC235HGS_LINE_PIXELS,
+ 		.vts_def = SC235HGS_LINE_RATE / 20,
+ 		.bus_fmt = MEDIA_BUS_FMT_SBGGR10_1X10,
+ 		.reg_list = sc235hgs_linear_10_1600x1200_regs,
+-- 
+2.34.1
+

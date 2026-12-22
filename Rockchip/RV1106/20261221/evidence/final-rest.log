@@ -1,0 +1,6 @@
+suspended
+ gpio-54  (                    |cam-avdd            ) out lo
+ gpio-55  (                    |cam-dvdd            ) out lo
+ gpio-59  (                    |cam-dovdd           ) out lo
+/tmp/r1-test.nv12  /tmp/r1-test.log   /tmp/r1-regread
+Interrupt  Cnt:366 ErrCnt:0

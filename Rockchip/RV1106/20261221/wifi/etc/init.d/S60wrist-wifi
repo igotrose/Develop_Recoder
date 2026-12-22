@@ -1,0 +1,8 @@
+#!/bin/sh
+# Bring up AP6256 without assuming an SSID or changing any saved credentials.
+[ "$1" = start ] || exit 0
+set -e
+for module in cfg80211 bcmdhd; do
+    [ -d "/sys/module/$module" ] || insmod "/oem/usr/ko/$module.ko"
+done
+ifconfig wlan0 up

@@ -1,0 +1,165 @@
+/dev/v4l-subdev2 m00_b_sc235hgs 4-0030
+ISP32 normal 20 fps IQ=/etc/iqfiles/sc235hgs_ZC-XT01_default.bin
+rkaiq log level ff0
+/dev/video11 rkisp_mainpath
+1600x1200 NV12 stride=1600 size=2880000 planes=1
+frame=1 seq=0 ts_us=79345230 bytes=2880000 gaps=0 errors=0
+frame=2 seq=1 ts_us=79395328 bytes=2880000 gaps=0 errors=0
+frame=3 seq=2 ts_us=79445327 bytes=2880000 gaps=0 errors=0
+AIQ frame=15 exp=900 gain32=159 wb=0 1.887 1.000 1.000 1.860 interval=1/20
+AIQ frame=60 exp=900 gain32=163 wb=0 1.871 1.000 1.000 1.869 interval=1/20
+AIQ frame=81 exp=900 gain32=163 wb=0 1.871 1.000 1.000 1.869 interval=1/20
+frame=81 seq=80 ts_us=83345323 bytes=2880000 gaps=0 errors=0
+MessageParser process loop exit!
+frames=81 fps=20.000 min_us=49783 max_us=50217 gaps=0 errors=0
+/dev/v4l-subdev2 m00_b_sc235hgs 4-0030
+ISP32 normal 30 fps IQ=/etc/iqfiles/sc235hgs_ZC-XT01_default.bin
+rkaiq log level ff0
+/dev/video11 rkisp_mainpath
+1600x1200 NV12 stride=1600 size=2880000 planes=1
+frame=1 seq=0 ts_us=83626687 bytes=2880000 gaps=0 errors=0
+frame=2 seq=1 ts_us=83660117 bytes=2880000 gaps=0 errors=0
+frame=3 seq=2 ts_us=83693445 bytes=2880000 gaps=0 errors=0
+AIQ frame=15 exp=900 gain32=161 wb=0 1.885 1.000 1.000 1.862 interval=1/30
+AIQ frame=60 exp=900 gain32=163 wb=0 1.872 1.000 1.000 1.868 interval=1/30
+frame=100 seq=99 ts_us=86926783 bytes=2880000 gaps=0 errors=0
+AIQ frame=120 exp=900 gain32=163 wb=0 1.872 1.000 1.000 1.868 interval=1/30
+AIQ frame=121 exp=900 gain32=163 wb=0 1.872 1.000 1.000 1.868 interval=1/30
+frame=121 seq=120 ts_us=87626785 bytes=2880000 gaps=0 errors=0
+MessageParser process loop exit!
+frames=121 fps=29.999 min_us=33098 max_us=33569 gaps=0 errors=0
+60 / 1482
+/dev/video0 stream_cif_mipi_id0
+/dev/v4l-subdev2 m00_b_sc235hgs 4-0030
+1600x1200 BG10 stride=2048 size=2457600 planes=1
+interval=1/60 s
+exposure=1482 gain32=32 auto=0
+frame=1 seq=0 ts_us=87806311 bytes=2457600 gaps=0 errors=0
+frame=2 seq=1 ts_us=87822970 bytes=2457600 gaps=0 errors=0
+frame=3 seq=2 ts_us=87839634 bytes=2457600 gaps=0 errors=0
+frame=100 seq=99 ts_us=89456304 bytes=2457600 gaps=0 errors=0
+frame=121 seq=120 ts_us=89806300 bytes=2457600 gaps=0 errors=0
+frames=121 fps=60.000 min_us=16659 max_us=16673 gaps=0 errors=0
+30 / 2982
+/dev/video0 stream_cif_mipi_id0
+/dev/v4l-subdev2 m00_b_sc235hgs 4-0030
+1600x1200 BG10 stride=2048 size=2457600 planes=1
+interval=1/30 s
+exposure=2982 gain32=32 auto=0
+frame=1 seq=0 ts_us=89954406 bytes=2457600 gaps=0 errors=0
+frame=2 seq=1 ts_us=89987743 bytes=2457600 gaps=0 errors=0
+frame=3 seq=2 ts_us=90021082 bytes=2457600 gaps=0 errors=0
+frame=61 seq=60 ts_us=91954402 bytes=2457600 gaps=0 errors=0
+frames=61 fps=30.000 min_us=33321 max_us=33341 gaps=0 errors=0
+20 / 4482
+/dev/video0 stream_cif_mipi_id0
+/dev/v4l-subdev2 m00_b_sc235hgs 4-0030
+1600x1200 BG10 stride=2048 size=2457600 planes=1
+interval=1/20 s
+exposure=4482 gain32=32 auto=0
+frame=1 seq=0 ts_us=92104344 bytes=2457600 gaps=0 errors=0
+frame=2 seq=1 ts_us=92154354 bytes=2457600 gaps=0 errors=0
+frame=3 seq=2 ts_us=92204357 bytes=2457600 gaps=0 errors=0
+frame=41 seq=40 ts_us=94104339 bytes=2457600 gaps=0 errors=0
+frames=41 fps=20.000 min_us=49985 max_us=50010 gaps=0 errors=0
+60 / auto
+/dev/video0 stream_cif_mipi_id0
+/dev/v4l-subdev2 m00_b_sc235hgs 4-0030
+1600x1200 BG10 stride=2048 size=2457600 planes=1
+interval=1/60 s
+10ms=900 lines
+exposure=1482 gain32=32 auto=1
+frame=1 seq=0 ts_us=94222192 bytes=2457600 gaps=0 errors=0
+frame=2 seq=1 ts_us=94238863 bytes=2457600 gaps=0 errors=0
+frame=3 seq=2 ts_us=94255520 bytes=2457600 gaps=0 errors=0
+ae frame=4 green=58 clip_permille=13 lines=1482 gain32=32 next=900/102
+ae frame=8 green=105 clip_permille=14 lines=900 gain32=102 next=900/102
+ae frame=12 green=105 clip_permille=14 lines=900 gain32=102 next=900/102
+ae frame=16 green=105 clip_permille=14 lines=900 gain32=102 next=900/102
+ae frame=20 green=105 clip_permille=14 lines=900 gain32=102 next=900/102
+ae frame=24 green=105 clip_permille=14 lines=900 gain32=102 next=900/102
+ae frame=28 green=106 clip_permille=14 lines=900 gain32=102 next=900/102
+ae frame=32 green=106 clip_permille=14 lines=900 gain32=102 next=900/102
+ae frame=36 green=107 clip_permille=14 lines=900 gain32=102 next=900/102
+ae frame=60 green=107 clip_permille=14 lines=900 gain32=102 next=900/102
+frame=100 seq=99 ts_us=95872182 bytes=2457600 gaps=0 errors=0
+ae frame=120 green=106 clip_permille=15 lines=900 gain32=102 next=900/102
+frame=121 seq=120 ts_us=96222188 bytes=2457600 gaps=0 errors=0
+frames=121 fps=60.000 min_us=16657 max_us=16673 gaps=0 errors=0
+30 / auto
+/dev/video0 stream_cif_mipi_id0
+/dev/v4l-subdev2 m00_b_sc235hgs 4-0030
+1600x1200 BG10 stride=2048 size=2457600 planes=1
+interval=1/30 s
+10ms=900 lines
+exposure=1482 gain32=32 auto=1
+frame=1 seq=0 ts_us=96353449 bytes=2457600 gaps=0 errors=0
+frame=2 seq=1 ts_us=96386790 bytes=2457600 gaps=0 errors=0
+frame=3 seq=2 ts_us=96420126 bytes=2457600 gaps=0 errors=0
+ae frame=4 green=58 clip_permille=14 lines=1482 gain32=32 next=2700/34
+ae frame=8 green=104 clip_permille=14 lines=2700 gain32=34 next=2700/37
+ae frame=12 green=113 clip_permille=15 lines=2700 gain32=37 next=2700/37
+ae frame=16 green=113 clip_permille=15 lines=2700 gain32=37 next=2700/37
+ae frame=20 green=113 clip_permille=15 lines=2700 gain32=37 next=2700/37
+ae frame=24 green=113 clip_permille=15 lines=2700 gain32=37 next=2700/37
+ae frame=28 green=113 clip_permille=15 lines=2700 gain32=37 next=2700/37
+ae frame=32 green=113 clip_permille=15 lines=2700 gain32=37 next=2700/37
+ae frame=36 green=113 clip_permille=15 lines=2700 gain32=37 next=2700/37
+ae frame=60 green=113 clip_permille=15 lines=2700 gain32=37 next=2700/37
+frame=61 seq=60 ts_us=98353460 bytes=2457600 gaps=0 errors=0
+frames=61 fps=30.000 min_us=33315 max_us=33361 gaps=0 errors=0
+20 / auto
+/dev/video0 stream_cif_mipi_id0
+/dev/v4l-subdev2 m00_b_sc235hgs 4-0030
+1600x1200 BG10 stride=2048 size=2457600 planes=1
+interval=1/20 s
+10ms=900 lines
+exposure=1482 gain32=32 auto=1
+frame=1 seq=0 ts_us=98471951 bytes=2457600 gaps=0 errors=0
+frame=2 seq=1 ts_us=98521959 bytes=2457600 gaps=0 errors=0
+frame=3 seq=2 ts_us=98571953 bytes=2457600 gaps=0 errors=0
+ae frame=4 green=59 clip_permille=14 lines=1482 gain32=32 next=2700/33
+ae frame=8 green=102 clip_permille=14 lines=2700 gain32=33 next=2700/36
+ae frame=12 green=112 clip_permille=15 lines=2700 gain32=36 next=2700/36
+ae frame=16 green=112 clip_permille=15 lines=2700 gain32=36 next=2700/36
+ae frame=20 green=112 clip_permille=15 lines=2700 gain32=36 next=2700/36
+ae frame=24 green=112 clip_permille=15 lines=2700 gain32=36 next=2700/36
+ae frame=28 green=112 clip_permille=15 lines=2700 gain32=36 next=2700/36
+ae frame=32 green=112 clip_permille=15 lines=2700 gain32=36 next=2700/36
+ae frame=36 green=112 clip_permille=15 lines=2700 gain32=36 next=2700/36
+frame=41 seq=40 ts_us=100471949 bytes=2457600 gaps=0 errors=0
+frames=41 fps=20.000 min_us=49981 max_us=50014 gaps=0 errors=0
+20 / 1482
+/dev/video0 stream_cif_mipi_id0
+/dev/v4l-subdev2 m00_b_sc235hgs 4-0030
+1600x1200 BG10 stride=2048 size=2457600 planes=1
+interval=1/20 s
+exposure=1482 gain32=32 auto=0
+frame=1 seq=0 ts_us=100585804 bytes=2457600 gaps=0 errors=0
+frame=2 seq=1 ts_us=100635814 bytes=2457600 gaps=0 errors=0
+frame=3 seq=2 ts_us=100685811 bytes=2457600 gaps=0 errors=0
+frame=41 seq=40 ts_us=102585800 bytes=2457600 gaps=0 errors=0
+frames=41 fps=20.000 min_us=49991 max_us=50010 gaps=0 errors=0
+/dev/v4l-subdev2 m00_b_sc235hgs 4-0030
+ISP32 normal 60 fps IQ=/etc/iqfiles/sc235hgs_ZC-XT01_default.bin
+rkaiq log level ff0
+/dev/video11 rkisp_mainpath
+1600x1200 NV12 stride=1600 size=2880000 planes=1
+frame=1 seq=0 ts_us=102771620 bytes=2880000 gaps=0 errors=0
+frame=2 seq=1 ts_us=102788362 bytes=2880000 gaps=0 errors=0
+frame=3 seq=2 ts_us=102805043 bytes=2880000 gaps=0 errors=0
+AIQ frame=15 exp=900 gain32=153 wb=0 1.890 1.000 1.000 1.856 interval=1/60
+AIQ frame=60 exp=900 gain32=162 wb=0 1.872 1.000 1.000 1.868 interval=1/60
+frame=100 seq=99 ts_us=104421714 bytes=2880000 gaps=0 errors=0
+AIQ frame=120 exp=900 gain32=162 wb=0 1.872 1.000 1.000 1.868 interval=1/60
+AIQ frame=180 exp=900 gain32=162 wb=0 1.872 1.000 1.000 1.868 interval=1/60
+AIQ frame=181 exp=900 gain32=162 wb=0 1.872 1.000 1.000 1.868 interval=1/60
+frame=181 seq=180 ts_us=105771717 bytes=2880000 gaps=0 errors=0
+MessageParser process loop exit!
+frames=181 fps=59.998 min_us=16343 max_us=16977 gaps=0 errors=0
+5fe20c392220af352d8148245eea0996  /usr/bin/r1-capture
+5fe20c392220af352d8148245eea0996  /usr/bin/r1-isp
+f7459997737b090dfa52add8fc03ab02  /usr/bin/r1-raw
+d3cd77154b0de4f325d77fb68a8f3492  /oem/usr/ko/sc235hgs.ko
+0a17d05dcf27c8672dad6222455dec3a  /etc/iqfiles/sc235hgs_ZC-XT01_default.bin
+suspended

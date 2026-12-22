@@ -1,0 +1,6 @@
+off wall (90, 4, 7) mean 150.602 median temporal sigma 7.13
+off ceiling (90, 6, 6) mean 49.55 median temporal sigma 11.364
+off dark (90, 4, 7) mean 48.807 median temporal sigma 10.619
+on wall (90, 4, 7) mean 149.934 median temporal sigma 0.516
+on ceiling (90, 6, 6) mean 48.871 median temporal sigma 0.517
+on dark (90, 4, 7) mean 48.507 median temporal sigma 0.522

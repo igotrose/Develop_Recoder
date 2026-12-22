@@ -1,0 +1,56 @@
+diff --git a/drivers/media/platform/rockchip/cif/capture.c b/drivers/media/platform/rockchip/cif/capture.c
+index 86d3596ad..02d037fe7 100644
+--- a/drivers/media/platform/rockchip/cif/capture.c
++++ b/drivers/media/platform/rockchip/cif/capture.c
+@@ -8870,6 +8870,18 @@ static void rkcif_send_sof(struct rkcif_device *cif_dev)
+ 	}
+ }
+ 
++/*
++ * The last ISP link mode can stay ONLINE after stream-off. A standalone
++ * capture has no ISP start-of-frame IRQ, so CIF must count its frames.
++ */
++static bool rkcif_count_local_frames(struct rkcif_stream *stream)
++{
++	struct sditf_priv *priv = stream->cifdev->sditf[0];
++
++	return !priv || priv->mode.rdbk_mode != RKISP_VICAP_ONLINE ||
++	       stream->cur_stream_mode == RKCIF_STREAM_MODE_CAPTURE;
++}
++
+ static void rkcif_deal_sof(struct rkcif_device *cif_dev)
+ {
+ 	struct rkcif_stream *detect_stream = &cif_dev->stream[0];
+@@ -8920,11 +8932,11 @@ static void rkcif_deal_sof(struct rkcif_device *cif_dev)
+ 		}
+ 	} else {
+ 		rkcif_send_sof(cif_dev);
+-		if (!cif_dev->sditf[0] || cif_dev->sditf[0]->mode.rdbk_mode)
++		if (rkcif_count_local_frames(detect_stream))
+ 			detect_stream->frame_idx++;
+ 		if (detect_stream->cifdev->rdbk_debug &&
+ 		    detect_stream->frame_idx < 15 &&
+-		    (!cif_dev->sditf[0] || cif_dev->sditf[0]->mode.rdbk_mode))
++		    rkcif_count_local_frames(detect_stream))
+ 			v4l2_info(&cif_dev->v4l2_dev,
+ 				  "stream[%d] sof %d %lld\n",
+ 				  detect_stream->id,
+@@ -9058,8 +9070,7 @@ void rkcif_irq_pingpong_v1(struct rkcif_device *cif_dev)
+ 				continue;
+ 
+ 			stream = &cif_dev->stream[mipi_id];
+-			if (!cif_dev->sditf[0] ||
+-			    cif_dev->sditf[0]->mode.rdbk_mode)
++			if (rkcif_count_local_frames(stream))
+ 				stream->buf_wake_up_cnt++;
+ 
+ 			if (stream->stopping &&
+@@ -9093,7 +9104,7 @@ void rkcif_irq_pingpong_v1(struct rkcif_device *cif_dev)
+ 			}
+ 			if (stream->cifdev->rdbk_debug &&
+ 			    stream->frame_idx < 15 &&
+-			    (!cif_dev->sditf[0] || cif_dev->sditf[0]->mode.rdbk_mode))
++			    rkcif_count_local_frames(stream))
+ 				v4l2_info(&cif_dev->v4l2_dev,
+ 					  "stream[%d] fe %d, phase %d, %lld\n",
+ 					  stream->id,

@@ -1,0 +1,386 @@
+diff --git a/drivers/media/i2c/sc235hgs.c b/drivers/media/i2c/sc235hgs.c
+index 80f1b59a7..b5f3b77d5 100644
+--- a/drivers/media/i2c/sc235hgs.c
++++ b/drivers/media/i2c/sc235hgs.c
+@@ -3,19 +3,20 @@
+  * sc235hgs driver（星豚腕部 R1）
+  *
+  * 以 Rockchip sc2336 驱动（Copyright (C) 2022 Rockchip Electronics Co., Ltd.）为框架改写。
+- * 寄存器初始化表来自中彩 2026-12-18 给的 SC235HGS_2L_1600x1200_RAW10_11_60_OK.ini（V20260917）。
+- * 曝光、增益、上电时序按《SC235HGS 数据手册 V1.0》。
+- *
+- * 模式：2-lane MIPI，MCLK 24 MHz，1600x1200 RAW10 BGGR，HTS 2160、VTS 1250。
+- * 12-18 实测：这份表的帧率是 20 帧（不是表名里的 60）。帧率和 VTS 成反比，
+- * 一行固定 40 µs，相当于内部像素时钟 54 MHz；60 帧要中彩给对应的时钟配置。
++ * 基础表来自模组厂中彩 SC235HGS_2L_1600x1200_RAW10_11_60_OK.ini（V20260917）。
++ * 曝光、增益、上电时序按思特威《SC235HGS 数据手册 V1.0》。
++ * 24 MHz MCLK、2-lane MIPI、1600x1200 RAW10 BGGR。原表实测 20 fps。
++ * R1 采用本机上电读回的 PLL 和 0x4837 值，HTS 1280，实测每秒 75000 行。
++ * VTS 3750/2500/1250 对应 20/30/60 fps。外触发参数也以新行时间为准。
+  *
++ * V0.0X02.0X00 switch frame rate by VTS
+  * V0.0X01.0X00 first version
+  */
+ 
+ #include <linux/clk.h>
+ #include <linux/device.h>
+ #include <linux/delay.h>
++#include <linux/gcd.h>
+ #include <linux/gpio/consumer.h>
+ #include <linux/i2c.h>
+ #include <linux/module.h>
+@@ -31,24 +32,24 @@
+ #include <media/v4l2-ctrls.h>
+ #include <media/v4l2-subdev.h>
+ 
+-#define DRIVER_VERSION			KERNEL_VERSION(0, 0x01, 0x00)
++#define DRIVER_VERSION			KERNEL_VERSION(0, 0x02, 0x00)
+ 
+ #define SC235HGS_NAME			"sc235hgs"
+ #define SC235HGS_LANES			2
+ #define SC235HGS_BITS_PER_SAMPLE	10
+-/* 中彩表写 MipiFreq=800（每 lane 800 Mbps，DDR 时钟 400 MHz） */
+-#define SC235HGS_LINK_FREQ_400		400000000
+-/*
+- * 像素率按实测帧时序取：HTS 2160 × VTS 1250 × 20 帧 = 54 MHz（一行 40 µs）。
+- * 上层（rkaiq、帧率换算）用 像素率 /(HTS×VTS) 算帧率和行时间。
+- */
+-#define SC235HGS_PIXEL_RATE		54000000
++/* Two pixels per HTS tick. 1280 / 96 MHz = 2560 / 192 Mpix/s. */
++#define SC235HGS_HTS                    1280
++#define SC235HGS_LINE_RATE              75000
++#define SC235HGS_PIXEL_RATE             (2 * SC235HGS_HTS * SC235HGS_LINE_RATE)
++#define SC235HGS_VTS_MIN                (SC235HGS_LINE_RATE / 60)
++#define SC235HGS_LINK_FREQ              ((s64)SC235HGS_PIXEL_RATE * \
++					 SC235HGS_BITS_PER_SAMPLE / (2 * SC235HGS_LANES))
+ 
+ /*
+  * 外触发（手册第 2.2～2.4 节）。FSIN 由单片机 PC7（TIM3_CH2）送到模组 EFSYNC，上升沿有效，
+  * 脉宽要大于 4 个 MCLK 周期。模式在下一次开流时生效，运行中可改：
+  *   echo 2 > /sys/module/sc235hgs/parameters/trigger_mode
+- * 0 自由运行（默认，中彩表原样）
++ * 0 自由运行（默认）
+  * 1 连续触发：上升沿开始读出（= 本帧曝光结束）。触发周期须略长于配置帧长：
+  *   VTS < 触发周期（行） < VTS + RB 行。RB 行数由 trigger_rb 给，中彩表里是 0，必须改
+  * 2 单帧触发：上升沿开始曝光，曝光完自动读出；帧率由触发决定，
+@@ -79,10 +80,12 @@ MODULE_PARM_DESC(trigger_rb, "RB rows for continuous trigger mode (trigger windo
+ #define SC235HGS_MODE_SW_STANDBY	0x0
+ #define SC235HGS_MODE_STREAMING		BIT(0)
+ 
+-/* 曝光 {0x3e00[3:0], 0x3e01, 0x3e02[7:4]}，单位一行；最大 VTS-6（手册 2.6.1） */
++/* 曝光 {0x3e00[3:0], 0x3e01, 0x3e02[7:4]}，单位一行；手册 2.6.1 上限 VTS-6 */
+ #define SC235HGS_REG_EXPOSURE_H		0x3e00
+ #define SC235HGS_REG_EXPOSURE_M		0x3e01
+ #define SC235HGS_REG_EXPOSURE_L		0x3e02
++/* VTS-6 stretched frames by 7 lines on R1. Keep the tested 60 fps margin. */
++#define SC235HGS_EXPOSURE_MARGIN	18
+ #define SC235HGS_EXPOSURE_MIN		1
+ #define SC235HGS_EXPOSURE_STEP		1
+ #define SC235HGS_VTS_MAX		0x7fff
+@@ -139,7 +142,6 @@ struct sc235hgs_mode {
+ 	u32 bus_fmt;
+ 	u32 width;
+ 	u32 height;
+-	struct v4l2_fract max_fps;
+ 	u32 hts_def;
+ 	u32 vts_def;
+ 	u32 exp_def;
+@@ -175,17 +177,17 @@ struct sc235hgs {
+ 	const char		*module_facing;
+ 	const char		*module_name;
+ 	const char		*len_name;
+-	u32			cur_vts;
++	int			active_trigger;
+ };
+ 
+ #define to_sc235hgs(sd) container_of(sd, struct sc235hgs, subdev)
+ 
+ /*
+- * Xclk 24Mhz, 2lane 800Mbps/lane, 1600x1200 RAW10, 实测 20fps
++ * R1 timing overrides the original PLL, HTS and MIPI timing below.
+  * 中彩 SC235HGS_2L_1600x1200_RAW10_11_60_OK.ini [FullModeParams]，
+  * 去掉末行开流（0x2100=1，由 s_stream 写），软复位后加 10 ms 等待。
+  */
+-static const struct regval sc235hgs_linear_10_1600x1200_20fps_regs[] = {
++static const struct regval sc235hgs_linear_10_1600x1200_regs[] = {
+ 	{0x2103, 0x01},
+ 	{REG_DELAY, 10},
+ 	{0x2100, 0x00},
+@@ -200,8 +202,8 @@ static const struct regval sc235hgs_linear_10_1600x1200_20fps_regs[] = {
+ 	{0x3059, 0x32},
+ 	{0x305a, 0x44},
+ 	{0x3062, 0x00},
+-	{0x320c, 0x08},
+-	{0x320d, 0x70},
++	{0x320c, SC235HGS_HTS >> 8},
++	{0x320d, SC235HGS_HTS & 0xff},
+ 	{0x321f, 0x0b},
+ 	{0x322f, 0x00},
+ 	{0x3231, 0x00},
+@@ -336,10 +338,10 @@ static const struct regval sc235hgs_linear_10_1600x1200_20fps_regs[] = {
+ 	{0x36c9, 0x98},
+ 	{0x36ca, 0x80},
+ 	{0x36cb, 0x88},
+-	{0x36ea, 0x05},
++	{0x36ea, 0x0b},
+ 	{0x36eb, 0x0c},
+ 	{0x36ec, 0x4b},
+-	{0x36ed, 0x28},
++	{0x36ed, 0x18},
+ 	{0x3718, 0x04},
+ 	{0x3719, 0x06},
+ 	{0x3722, 0x08},
+@@ -361,10 +363,10 @@ static const struct regval sc235hgs_linear_10_1600x1200_20fps_regs[] = {
+ 	{0x37d3, 0x88},
+ 	{0x37d4, 0x80},
+ 	{0x37d5, 0x88},
+-	{0x37fa, 0x09},
+-	{0x37fb, 0xb2},
+-	{0x37fc, 0x10},
+-	{0x37fd, 0x0a},
++	{0x37fa, 0x03},
++	{0x37fb, 0xa2},
++	{0x37fc, 0x00},
++	{0x37fd, 0x1a},
+ 	{0x3900, 0x1d},
+ 	{0x3903, 0x40},
+ 	{0x3904, 0x0e},
+@@ -401,7 +403,7 @@ static const struct regval sc235hgs_linear_10_1600x1200_20fps_regs[] = {
+ 	{0x4424, 0x02},
+ 	{0x4800, 0x24},
+ 	{0x4816, 0x21},
+-	{0x4837, 0x35},
++	{0x4837, 0x1e},
+ 	{0x5000, 0x3e},
+ 	{0x5011, 0x00},
+ 	{0x5016, 0x02},
+@@ -413,7 +415,7 @@ static const struct regval sc235hgs_linear_10_1600x1200_20fps_regs[] = {
+ 	{0x510d, 0x33},
+ 	{0x550f, 0x58},
+ 	{0x36e9, 0x00},
+-	{0x37f9, 0x03},
++	{0x37f9, 0x04},
+ 	{REG_NULL, 0x00},
+ };
+ 
+@@ -421,15 +423,11 @@ static const struct sc235hgs_mode supported_modes[] = {
+ 	{
+ 		.width = 1600,
+ 		.height = 1200,
+-		.max_fps = {
+-			.numerator = 10000,
+-			.denominator = 200000,
+-		},
+ 		.exp_def = 0x4d0,
+-		.hts_def = 0x0870,
+-		.vts_def = 0x04e2,
++		.hts_def = 2 * SC235HGS_HTS,
++		.vts_def = SC235HGS_LINE_RATE / 20,
+ 		.bus_fmt = MEDIA_BUS_FMT_SBGGR10_1X10,
+-		.reg_list = sc235hgs_linear_10_1600x1200_20fps_regs,
++		.reg_list = sc235hgs_linear_10_1600x1200_regs,
+ 		.hdr_mode = NO_HDR,
+ 		.xvclk_freq = 24000000,
+ 		.link_freq_idx = 0,
+@@ -437,8 +435,10 @@ static const struct sc235hgs_mode supported_modes[] = {
+ 	},
+ };
+ 
++static const u32 sc235hgs_fps[] = { 20, 30, 60 };
++
+ static const s64 link_freq_menu_items[] = {
+-	SC235HGS_LINK_FREQ_400,
++	SC235HGS_LINK_FREQ,
+ };
+ 
+ static const char * const sc235hgs_test_pattern_menu[] = {
+@@ -637,7 +637,8 @@ static int sc235hgs_set_fmt(struct v4l2_subdev *sd,
+ 		__v4l2_ctrl_modify_range(sc235hgs->hblank, h_blank,
+ 					 h_blank, 1, h_blank);
+ 		vblank_def = mode->vts_def - mode->height;
+-		__v4l2_ctrl_modify_range(sc235hgs->vblank, vblank_def,
++		__v4l2_ctrl_modify_range(sc235hgs->vblank,
++					 SC235HGS_VTS_MIN - mode->height,
+ 					 SC235HGS_VTS_MAX - mode->height,
+ 					 1, vblank_def);
+ 		__v4l2_ctrl_s_ctrl_int64(sc235hgs->pixel_rate,
+@@ -731,16 +732,52 @@ static int sc235hgs_g_frame_interval(struct v4l2_subdev *sd,
+ 				     struct v4l2_subdev_frame_interval *fi)
+ {
+ 	struct sc235hgs *sc235hgs = to_sc235hgs(sd);
++	u32 vts, divisor;
+ 
+ 	mutex_lock(&sc235hgs->mutex);
+-	fi->interval.numerator = sc235hgs->cur_mode->hts_def *
+-		(sc235hgs->cur_mode->height + sc235hgs->vblank->val);
+-	fi->interval.denominator = SC235HGS_PIXEL_RATE;
++	vts = sc235hgs->cur_mode->height + sc235hgs->vblank->val;
++	divisor = gcd(vts, SC235HGS_LINE_RATE);
++	fi->interval.numerator = vts / divisor;
++	fi->interval.denominator = SC235HGS_LINE_RATE / divisor;
+ 	mutex_unlock(&sc235hgs->mutex);
+ 
+ 	return 0;
+ }
+ 
++static int sc235hgs_s_frame_interval(struct v4l2_subdev *sd,
++				     struct v4l2_subdev_frame_interval *fi)
++{
++	struct sc235hgs *sensor = to_sc235hgs(sd);
++	unsigned int i;
++	int ret = -EINVAL;
++
++	if (!fi->interval.numerator)
++		return -EINVAL;
++
++	mutex_lock(&sensor->mutex);
++	if (sensor->streaming ? sensor->active_trigger : trigger_mode) {
++		ret = -EBUSY;
++		goto out;
++	}
++	for (i = 0; i < ARRAY_SIZE(sc235hgs_fps); i++) {
++		u32 fps = sc235hgs_fps[i];
++
++		if ((u64)fi->interval.numerator * fps != fi->interval.denominator)
++			continue;
++
++		ret = __v4l2_ctrl_s_ctrl(sensor->vblank,
++					 SC235HGS_LINE_RATE / fps - sensor->cur_mode->height);
++		if (!ret) {
++			fi->interval.numerator = 1;
++			fi->interval.denominator = fps;
++		}
++		break;
++	}
++out:
++	mutex_unlock(&sensor->mutex);
++	return ret;
++}
++
+ static int sc235hgs_g_mbus_config(struct v4l2_subdev *sd,
+ 				  unsigned int pad_id,
+ 				  struct v4l2_mbus_config *config)
+@@ -878,7 +915,7 @@ static int sc235hgs_apply_trigger(struct sc235hgs *sc235hgs)
+ 	struct i2c_client *client = sc235hgs->client;
+ 	int ret = 0;
+ 
+-	switch (trigger_mode) {
++	switch (sc235hgs->active_trigger) {
+ 	case 0:
+ 		return 0;
+ 	case 1:
+@@ -902,10 +939,12 @@ static int sc235hgs_apply_trigger(struct sc235hgs *sc235hgs)
+ 		ret |= sc235hgs_update_bits(client, SC235HGS_REG_SLAVE, BIT(3), BIT(3));
+ 		break;
+ 	default:
+-		dev_warn(&client->dev, "unknown trigger_mode %d, free run\n", trigger_mode);
++		dev_warn(&client->dev, "unknown trigger_mode %d, free run\n",
++			 sc235hgs->active_trigger);
+ 		return 0;
+ 	}
+-	dev_info(&client->dev, "trigger mode %d (rb %d), ret %d\n", trigger_mode, trigger_rb, ret);
++	dev_info(&client->dev, "trigger mode %d (rb %d), ret %d\n",
++		 sc235hgs->active_trigger, trigger_rb, ret);
+ 	return ret;
+ }
+ 
+@@ -916,6 +955,7 @@ static int __sc235hgs_start_stream(struct sc235hgs *sc235hgs)
+ 	ret = sc235hgs_write_array(sc235hgs->client, sc235hgs->cur_mode->reg_list);
+ 	if (ret)
+ 		return ret;
++	sc235hgs->active_trigger = trigger_mode;
+ 	/* In case these controls are set before streaming */
+ 	ret = __v4l2_ctrl_handler_setup(&sc235hgs->ctrl_handler);
+ 	if (ret)
+@@ -1091,14 +1131,17 @@ static int sc235hgs_enum_frame_interval(struct v4l2_subdev *sd,
+ 					struct v4l2_subdev_pad_config *cfg,
+ 					struct v4l2_subdev_frame_interval_enum *fie)
+ {
+-	if (fie->index >= ARRAY_SIZE(supported_modes))
++	const struct sc235hgs_mode *mode = &supported_modes[0];
++
++	if (fie->index >= ARRAY_SIZE(sc235hgs_fps))
+ 		return -EINVAL;
+ 
+-	fie->code = supported_modes[fie->index].bus_fmt;
+-	fie->width = supported_modes[fie->index].width;
+-	fie->height = supported_modes[fie->index].height;
+-	fie->interval = supported_modes[fie->index].max_fps;
+-	fie->reserved[0] = supported_modes[fie->index].hdr_mode;
++	fie->code = mode->bus_fmt;
++	fie->width = mode->width;
++	fie->height = mode->height;
++	fie->interval.numerator = 1;
++	fie->interval.denominator = sc235hgs_fps[fie->index];
++	fie->reserved[0] = mode->hdr_mode;
+ 	return 0;
+ }
+ 
+@@ -1124,6 +1167,7 @@ static const struct v4l2_subdev_core_ops sc235hgs_core_ops = {
+ static const struct v4l2_subdev_video_ops sc235hgs_video_ops = {
+ 	.s_stream = sc235hgs_s_stream,
+ 	.g_frame_interval = sc235hgs_g_frame_interval,
++	.s_frame_interval = sc235hgs_s_frame_interval,
+ };
+ 
+ static const struct v4l2_subdev_pad_ops sc235hgs_pad_ops = {
+@@ -1153,11 +1197,19 @@ static int sc235hgs_set_ctrl(struct v4l2_ctrl *ctrl)
+ 	switch (ctrl->id) {
+ 	case V4L2_CID_VBLANK:
+ 		/* Update max exposure while meeting expected vblanking */
+-		max = sc235hgs->cur_mode->height + ctrl->val - 6;
+-		__v4l2_ctrl_modify_range(sc235hgs->exposure,
+-					 sc235hgs->exposure->minimum, max,
+-					 sc235hgs->exposure->step,
+-					 sc235hgs->exposure->default_value);
++		max = sc235hgs->cur_mode->height + ctrl->val -
++		      SC235HGS_EXPOSURE_MARGIN;
++		if (sc235hgs->exposure->val > max) {
++			ret = __v4l2_ctrl_s_ctrl(sc235hgs->exposure, max);
++			if (ret)
++				return ret;
++		}
++		ret = __v4l2_ctrl_modify_range(sc235hgs->exposure,
++					       sc235hgs->exposure->minimum, max,
++					       sc235hgs->exposure->step,
++					       sc235hgs->exposure->default_value);
++		if (ret)
++			return ret;
+ 		break;
+ 	}
+ 
+@@ -1182,15 +1234,10 @@ static int sc235hgs_set_ctrl(struct v4l2_ctrl *ctrl)
+ 		break;
+ 	case V4L2_CID_VBLANK:
+ 		val = ctrl->val + sc235hgs->cur_mode->height;
+-		if (trigger_mode == 2) {	/* 单帧触发时 VTS 固定 0x7fff，帧率由触发定 */
+-			sc235hgs->cur_vts = val;
+-			break;
+-		}
+-		ret = sc235hgs_write_reg(client, SC235HGS_REG_VTS_H,
+-					 SC235HGS_REG_VALUE_08BIT, val >> 8);
+-		ret |= sc235hgs_write_reg(client, SC235HGS_REG_VTS_L,
+-					  SC235HGS_REG_VALUE_08BIT, val & 0xff);
+-		sc235hgs->cur_vts = val;
++		/* Single-shot trigger owns VTS. Write both bytes in one transfer. */
++		if (sc235hgs->active_trigger != 2)
++			ret = sc235hgs_write_reg(client, SC235HGS_REG_VTS_H,
++						  SC235HGS_REG_VALUE_16BIT, val);
+ 		break;
+ 	case V4L2_CID_TEST_PATTERN:
+ 		ret = sc235hgs_enable_test_pattern(sc235hgs, ctrl->val);
+@@ -1259,10 +1306,11 @@ static int sc235hgs_initialize_controls(struct sc235hgs *sc235hgs)
+ 		sc235hgs->hblank->flags |= V4L2_CTRL_FLAG_READ_ONLY;
+ 	vblank_def = mode->vts_def - mode->height;
+ 	sc235hgs->vblank = v4l2_ctrl_new_std(handler, &sc235hgs_ctrl_ops,
+-					     V4L2_CID_VBLANK, vblank_def,
++					     V4L2_CID_VBLANK,
++					     SC235HGS_VTS_MIN - mode->height,
+ 					     SC235HGS_VTS_MAX - mode->height,
+ 					     1, vblank_def);
+-	exposure_max = mode->vts_def - 6;
++	exposure_max = mode->vts_def - SC235HGS_EXPOSURE_MARGIN;
+ 	sc235hgs->exposure = v4l2_ctrl_new_std(handler, &sc235hgs_ctrl_ops,
+ 					       V4L2_CID_EXPOSURE,
+ 					       SC235HGS_EXPOSURE_MIN,
+

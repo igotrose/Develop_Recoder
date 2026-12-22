@@ -1,0 +1,117 @@
+301f: 6d
+3208: 06 40 04 b0 04 b0 05 dc
+36e9: 03 0c 0c 43 08
+37f9: 03 09 a2 00 0a
+3e00: 00 38 40
+4800: 04
+4816: 01
+4837: 13
+Driver Version:v00.01.0a
+Work Mode:ping pong
+Monitor Mode:idle
+aclk_cif:339428572
+hclk_cif:148500000
+dclk_cif:339428572
+pclk_cif:0
+i0clk_cif:0
+i1clk_cif:0
+rx0clk_cif:0
+rx1clk_cif:0
+isp0clk_cif:0
+sclk_m0_cif:24000000
+sclk_m1_cif:24000000
+pclk_vepu_cif:0
+Input Info:
+	src subdev:m00_b_sc235hgs 4-0030
+	interface:mipi csi2 dphy
+	lanes:2
+	vc channel: 0
+	hdr mode: normal
+	format:SBGGR10_1X10/1600x1200@60
+	crop.bounds:(0, 0)/1600x1200
+Output Info:
+	format:BG10/1600x1200(0,0)
+	compact:enable
+	frame amount:100
+	early:0 ms
+	readout:0 ms
+	rate:0 ms
+	fps:0
+	irq statistics:
+			total:0
+			csi over flow:0
+			csi bandwidth lack:0
+			csi size err:0
+			all err count:0
+			frame dma end:0
+rkisp-vir0 Version:v02.00.00
+clk_isp_core 339428572
+aclk_isp   339428572
+hclk_isp   148500000
+clk_isp_core_vicap 0
+Interrupt  Cnt:201 ErrCnt:0
+Input      rkcif-mipi-lvds Format:SBGGR10_1X10 Size:1600x1200@60fps Offset(0,0)
+Isp online frame:99 working time:13ms v-blank:3014us
+Output     rkisp_mainpath Format:NV12 Size:1600x1200 Dcrop(0,0|1600x1200) (frame:99 rate:16ms delay:13ms frameloss:0)
+ISP2ENC    offline warp:0
+MIR_FLIP   mirror:0 flip(mp:0 sp:0 bp:0 mpds:0 bpds:0)
+SDG        OFF(0x6197)
+AWBGAIN    ON(0x6197) (gain0:0x01000100 0x01000100 gain1:0x111111 0x1ff1fd)
+VSM        OFF(0x0)
+CMSK       OFF(0x0)
+DPCC0      ON(0x40000005)
+DPCC1      ON(0x5)
+BLS        ON(0x31)
+LSC        OFF(0x0)
+DEBAYER    ON(0xf0000111)
+CCM        ON(0xc0000001)
+GAMMA_OUT  ON(0xc0000005)
+CPROC      ON(0xf)
+IE         OFF(0x0) (effect: BLACKWHITE)
+HDRDRC     ON(0xc0000001)
+HDRMGE     OFF(0x0)
+BAYNR      ON(0xc0010001)
+BAY3D      ON(0xa0012001 0x2910a9) bwsaving:1 mode:(lo4x8 sram)
+YNR        ON(0xc4001001)
+CNR        ON(0xe0000011)
+SHARP      ON(0x72000025)
+GIC        ON(0xc0000001)
+DHAZ       OFF(0x110)
+3DLUT      OFF(0x0)
+LDCH       OFF(0x0)
+CSM        FULL(0x6197), y_offs:0x0 c_offs:0x80
+	   coeff Y:0x26 0x4b 0xf CB:0x1ea 0x1d6 0x40 CR:0x40 0x1ca 0x1f6
+CAC        OFF(0x0)
+GAIN       ON(0x80001011)
+RAWAF      OFF(0x11007e)
+RAWAWB     ON(0x574e688f)
+RAWAE0     ON(0x40000003)
+RAWAE1     ON(0x400000f5)
+RAWAE3     ON(0x400000f5)
+RAWHIST0   ON(0x40000501)
+RAWHIST1   ON(0x60000501)
+RAWHIST3   ON(0x60000501)
+BigMode    ON(0x30000018)
+OB         ON(0x100)
+DEBUG1     space full status group (0xfccfffff)
+	   ibuf2:0xf ibuf1:0xc ibuf0:0xc mpfbc_infifo:0xf
+	   r1fifo:0xf r0fifo:0xf outfifo:0xf lafifo:0xf
+DEBUG2     0x41e03df
+	   bay3d_fifo_full iir:0 cur:0
+	   module outform vertical counter:1054, out frame counter:0
+	   isp output line counter:991
+DEBUG3     isp pipeline group (0xd5555457)
+	   mge(1 1) rawnr(0 1) bay3d(0 1) tmo(0 1)
+	   gic(0 1) dbr(0 1) debayer(0 1) dhaz(0 1)
+	   lut3d(0 1) ldch(0 1) ynr(0 1) shp(0 0)
+	   cgc(0 1) cac(0 1) isp_out(0 1) isp_in(1 1)
+DEBUG4     isp pipeline group (0xd)
+	   expd(1 1) ynr(0 1)
+Monitor    OFF Cnt:0
+Debug      mode:0x0
+frame=3600 seq=3599 ts_us=69817069 bytes=2880000 gaps=0 errors=0
+AIQ frame=3601 exp=900 gain32=164 wb=0 1.873 1.000 1.000 1.866 interval=1/60
+frame=3601 seq=3600 ts_us=69833742 bytes=2880000 gaps=0 errors=0
+MessageParser process loop exit!
+frames=3601 fps=60.000 min_us=16536 max_us=16799 gaps=0 errors=0
+CODE=0

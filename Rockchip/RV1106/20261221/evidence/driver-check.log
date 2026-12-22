@@ -1,0 +1,10 @@
+[    4.524547] sc235hgs 4-0030: driver version: 00.03.00
+[    4.541264] sc235hgs 4-0030: Detected SC235HGS (id cb6d)
+[    4.541364] rockchip-csi2-dphy csi2-dphy0: dphy0 matches m00_b_sc235hgs 4-0030:bus type 5
+[    9.770690] rockchip-csi2-dphy0: dphy0, data_rate_mbps 864
+PASS usr/bin/r1-capture -> r1-isp
+PASS usr/bin/r1-isp 13840 5bee0fb141eb0fe5f9f853edfebb3901d16066cf480342254b21a5c24759f983
+PASS usr/bin/r1-raw 63048 bed3d99b7ec63be25c587449582931f4993a4b29b7585b3be7c6efdbff9da4ae
+PASS etc/iqfiles -> ../oem/usr/share/iqfiles
+PASS usr/share/iqfiles/sc235hgs_ZC-XT01_default.bin 263948 f6efc12073ff57ce556935cb54684e94e2ed1d3690c98680c8164e901b62ee20
+PASS usr/ko/sc235hgs.ko 17536 46ab57bf78a63f919bf831f171881b61e26fad29bce0143406572748a5f25ac6

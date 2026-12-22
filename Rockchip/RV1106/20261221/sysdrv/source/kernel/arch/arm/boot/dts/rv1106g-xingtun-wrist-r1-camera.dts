@@ -1,0 +1,180 @@
+// SPDX-License-Identifier: GPL-2.0+ OR MIT
+#include "rv1106g-xingtun-wrist-r1-wifi.dts"
+
+/ {
+	/* J5 XT01, U30/U29/U28. R1 is populated with the 2.8 V U28. */
+	cam_dovdd: cam-dovdd {
+		compatible = "regulator-fixed";
+		regulator-name = "cam_dovdd";
+		regulator-min-microvolt = <1800000>;
+		regulator-max-microvolt = <1800000>;
+		gpio = <&gpio1 RK_PD3 GPIO_ACTIVE_HIGH>;	/* CAM_EN_IO → U30 */
+		enable-active-high;
+		startup-delay-us = <500>;
+	};
+
+	cam_dvdd: cam-dvdd {
+		compatible = "regulator-fixed";
+		regulator-name = "cam_dvdd";
+		regulator-min-microvolt = <1200000>;
+		regulator-max-microvolt = <1200000>;
+		gpio = <&gpio1 RK_PC7 GPIO_ACTIVE_HIGH>;	/* CAM_EN_D → U29 */
+		enable-active-high;
+		startup-delay-us = <500>;
+	};
+
+	cam_avdd: cam-avdd {
+		compatible = "regulator-fixed";
+		regulator-name = "cam_avdd";
+		regulator-min-microvolt = <2800000>;
+		regulator-max-microvolt = <2800000>;
+		gpio = <&gpio1 RK_PC6 GPIO_ACTIVE_HIGH>;	/* CAM_EN_A → U28 */
+		enable-active-high;
+		startup-delay-us = <500>;
+	};
+};
+
+&i2c4 {
+	status = "okay";
+	clock-frequency = <400000>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c4m2_xfer>;	/* GPIO3_C7 SCL、GPIO3_D0 SDA → J5.18/19 */
+
+	sc235hgs: sc235hgs@30 {
+		compatible = "smartsens,sc235hgs";
+		status = "okay";
+		reg = <0x30>;
+		clocks = <&cru MCLK_REF_MIPI0>;	/* GPIO3_C4，24 MHz → J5.16 */
+		clock-names = "xvclk";
+		pinctrl-names = "default";
+		pinctrl-0 = <&mipi_refclk_out0>;
+		reset-gpios = <&gpio3 RK_PD3 GPIO_ACTIVE_LOW>;	/* CAM0_RESET_N（XSHUTDN）→ J5.20 */
+		dovdd-supply = <&cam_dovdd>;
+		dvdd-supply = <&cam_dvdd>;
+		avdd-supply = <&cam_avdd>;
+		rockchip,camera-module-index = <0>;
+		rockchip,camera-module-facing = "back";
+		rockchip,camera-module-name = "ZC-XT01";
+		rockchip,camera-module-lens-name = "default";
+		port {
+			sc235hgs_out: endpoint {
+				remote-endpoint = <&csi_dphy_input0>;
+				data-lanes = <1 2>;
+			};
+		};
+	};
+};
+
+&csi2_dphy_hw {
+	status = "okay";
+};
+
+&csi2_dphy0 {
+	status = "okay";
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@0 {
+			reg = <0>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			csi_dphy_input0: endpoint@0 {
+				reg = <0>;
+				remote-endpoint = <&sc235hgs_out>;
+				data-lanes = <1 2>;
+			};
+		};
+
+		port@1 {
+			reg = <1>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			csi_dphy_output: endpoint@0 {
+				reg = <0>;
+				remote-endpoint = <&mipi_csi2_input>;
+			};
+		};
+	};
+};
+
+&mipi0_csi2 {
+	status = "okay";
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@0 {
+			reg = <0>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			mipi_csi2_input: endpoint@1 {
+				reg = <1>;
+				remote-endpoint = <&csi_dphy_output>;
+			};
+		};
+
+		port@1 {
+			reg = <1>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			mipi_csi2_output: endpoint@0 {
+				reg = <0>;
+				remote-endpoint = <&cif_mipi_in>;
+			};
+		};
+	};
+};
+
+&rkcif {
+	status = "okay";
+};
+
+&rkcif_mipi_lvds {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&mipi_pins>;
+
+	port {
+		cif_mipi_in: endpoint {
+			remote-endpoint = <&mipi_csi2_output>;
+		};
+	};
+};
+
+&rkcif_mipi_lvds_sditf {
+	status = "okay";
+
+	port {
+		mipi_lvds_sditf: endpoint {
+			remote-endpoint = <&isp_in>;
+		};
+	};
+};
+
+&rkisp {
+	status = "okay";
+};
+
+&rkisp_vir0 {
+	status = "okay";
+
+	port@0 {
+		isp_in: endpoint {
+			remote-endpoint = <&mipi_lvds_sditf>;
+		};
+	};
+};
+
+/* U24 STM32G071 USART1 carries IMU samples to ttyS0. */
+&uart0 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&uart0m1_xfer>;
+	status = "okay";
+};

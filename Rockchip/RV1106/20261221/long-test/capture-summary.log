@@ -1,0 +1,22 @@
+start=587.66 end=8689 interval_s=5 stop_mC=85000
+/dev/v4l-subdev2 m00_b_sc235hgs 4-0030
+ISP32 normal 60 fps IQ=/etc/iqfiles/sc235hgs_ZC-XT01_default.bin
+rkaiq log level ff0
+/dev/video11 rkisp_mainpath
+1600x1200 NV12 stride=1600 size=2880000 planes=1
+frame=1 seq=0 ts_us=587843733 bytes=2880000 gaps=0 errors=0
+frame=2 seq=1 ts_us=587860556 bytes=2880000 gaps=0 errors=0
+frame=3 seq=2 ts_us=587877232 bytes=2880000 gaps=0 errors=0
+AIQ frame=486000 exp=900 gain32=384 wb=0 1.738 1.000 1.000 2.000 interval=1/60
+frame=486000 seq=485999 ts_us=8687828058 bytes=2880000 gaps=0 errors=0
+AIQ frame=486060 exp=900 gain32=384 wb=0 1.750 1.000 1.000 1.996 interval=1/60
+stop=8689.95 reason=deadline rc=0
+suspended
+ gpio-54  (                    |cam-avdd            ) out lo
+ gpio-55  (                    |cam-dvdd            ) out lo
+ gpio-59  (                    |cam-dovdd           ) out lo
+frame=486100 seq=486099 ts_us=8689494726 bytes=2880000 gaps=0 errors=0
+AIQ frame=486120 exp=900 gain32=384 wb=0 1.750 1.000 1.000 1.981 interval=1/60
+MessageParser process loop exit!
+frames=486124 fps=60.000 min_us=16349 max_us=16975 gaps=0 errors=0
+finished

@@ -1,0 +1,82 @@
+/dev/video0 stream_cif_mipi_id0
+/dev/v4l-subdev2 m00_b_sc235hgs 4-0030
+1600x1200 BG10 stride=2048 size=2457600 planes=1
+interval=1/20 s
+exposure=1232 gain32=32 auto=0
+frame=1 seq=0 ts_us=190999709 bytes=2457600 gaps=0 errors=0
+frame=2 seq=1 ts_us=191049711 bytes=2457600 gaps=0 errors=0
+frame=3 seq=2 ts_us=191099717 bytes=2457600 gaps=0 errors=0
+frame=23 seq=22 ts_us=192099704 bytes=2457600 gaps=0 errors=0
+frames=23 fps=20.000 min_us=49987 max_us=50007 gaps=0 errors=0
+/dev/v4l-subdev2 m00_b_sc235hgs 4-0030
+ISP32 normal 20 fps IQ=/etc/iqfiles/sc235hgs_ZC-XT01_default.bin
+rkaiq log level ff0
+/dev/video11 rkisp_mainpath
+1600x1200 NV12 stride=1600 size=2880000 planes=1
+frame=1 seq=0 ts_us=192289494 bytes=2880000 gaps=0 errors=0
+frame=2 seq=1 ts_us=192339583 bytes=2880000 gaps=0 errors=0
+frame=3 seq=2 ts_us=192389595 bytes=2880000 gaps=0 errors=0
+AIQ frame=15 exp=750 gain32=195 wb=0 1.874 1.000 1.000 1.840 interval=1/20
+AIQ frame=60 exp=750 gain32=197 wb=0 1.863 1.000 1.000 1.818 interval=1/20
+frame=100 seq=99 ts_us=197239583 bytes=2880000 gaps=0 errors=0
+AIQ frame=101 exp=750 gain32=197 wb=0 1.863 1.000 1.000 1.818 interval=1/20
+frame=101 seq=100 ts_us=197289704 bytes=2880000 gaps=0 errors=0
+MessageParser process loop exit!
+frames=101 fps=19.999 min_us=49791 max_us=50206 gaps=0 errors=0
+/dev/v4l-subdev2 m00_b_sc235hgs 4-0030
+ISP32 normal 30 fps IQ=/etc/iqfiles/sc235hgs_ZC-XT01_default.bin
+rkaiq log level ff0
+/dev/video11 rkisp_mainpath
+1600x1200 NV12 stride=1600 size=2880000 planes=1
+frame=1 seq=0 ts_us=197569143 bytes=2880000 gaps=0 errors=0
+frame=2 seq=1 ts_us=197602573 bytes=2880000 gaps=0 errors=0
+frame=3 seq=2 ts_us=197635914 bytes=2880000 gaps=0 errors=0
+AIQ frame=15 exp=750 gain32=194 wb=0 1.886 1.000 1.000 1.832 interval=1/30
+AIQ frame=60 exp=750 gain32=199 wb=0 1.877 1.000 1.000 1.822 interval=1/30
+frame=100 seq=99 ts_us=200869252 bytes=2880000 gaps=0 errors=0
+AIQ frame=120 exp=750 gain32=199 wb=0 1.877 1.000 1.000 1.822 interval=1/30
+AIQ frame=151 exp=750 gain32=199 wb=0 1.877 1.000 1.000 1.822 interval=1/30
+frame=151 seq=150 ts_us=202569250 bytes=2880000 gaps=0 errors=0
+MessageParser process loop exit!
+frames=151 fps=29.999 min_us=32999 max_us=33670 gaps=0 errors=0
+/dev/v4l-subdev2 m00_b_sc235hgs 4-0030
+ISP32 normal 60 fps IQ=/etc/iqfiles/sc235hgs_ZC-XT01_default.bin
+rkaiq log level ff0
+/dev/video11 rkisp_mainpath
+1600x1200 NV12 stride=1600 size=2880000 planes=1
+frame=1 seq=0 ts_us=202820412 bytes=2880000 gaps=0 errors=0
+frame=2 seq=1 ts_us=202837158 bytes=2880000 gaps=0 errors=0
+frame=3 seq=2 ts_us=202853820 bytes=2880000 gaps=0 errors=0
+AIQ frame=15 exp=750 gain32=188 wb=0 1.872 1.000 1.000 1.845 interval=1/60
+AIQ frame=60 exp=750 gain32=199 wb=0 1.860 1.000 1.000 1.825 interval=1/60
+frame=100 seq=99 ts_us=204470498 bytes=2880000 gaps=0 errors=0
+AIQ frame=120 exp=750 gain32=199 wb=0 1.860 1.000 1.000 1.825 interval=1/60
+AIQ frame=121 exp=750 gain32=199 wb=0 1.860 1.000 1.000 1.825 interval=1/60
+frame=121 seq=120 ts_us=204820483 bytes=2880000 gaps=0 errors=0
+MessageParser process loop exit!
+frames=121 fps=59.998 min_us=16541 max_us=16784 gaps=0 errors=0
+/dev/video0 stream_cif_mipi_id0
+/dev/v4l-subdev2 m00_b_sc235hgs 4-0030
+1600x1200 BG10 stride=2048 size=2457600 planes=1
+interval=1/20 s
+exposure=1232 gain32=32 auto=0
+frame=1 seq=0 ts_us=204960912 bytes=2457600 gaps=0 errors=0
+frame=2 seq=1 ts_us=205010917 bytes=2457600 gaps=0 errors=0
+frame=3 seq=2 ts_us=205060923 bytes=2457600 gaps=0 errors=0
+frame=25 seq=24 ts_us=206160907 bytes=2457600 gaps=0 errors=0
+frames=25 fps=20.000 min_us=49982 max_us=50006 gaps=0 errors=0
+frame=2 seq=1 ts_us=206369074 bytes=2880000 gaps=0 errors=0
+frame=3 seq=2 ts_us=206385750 bytes=2880000 gaps=0 errors=0
+AIQ frame=15 exp=750 gain32=192 wb=0 1.905 1.000 1.000 1.816 interval=1/60
+MessageParser process loop exit!
+frames=52 fps=59.992 min_us=16481 max_us=16852 gaps=0 errors=0
+suspended
+ gpio-54  (                    |cam-avdd            ) out lo
+ gpio-55  (                    |cam-dvdd            ) out lo
+ gpio-59  (                    |cam-dovdd           ) out lo
+5fe20c392220af352d8148245eea0996  /usr/bin/r1-capture
+5fe20c392220af352d8148245eea0996  /usr/bin/r1-isp
+97c99b5dd0464d21ea5793024aac68ea  /usr/bin/r1-raw
+97d7f11c57b13a6a0c3a9eb9bc2ffa47  /etc/iqfiles/sc235hgs_ZC-XT01_default.bin
+75e1a331f8a7247a9b2a2cb7e5068be9  /oem/usr/ko/video_rkcif.ko
+PASS

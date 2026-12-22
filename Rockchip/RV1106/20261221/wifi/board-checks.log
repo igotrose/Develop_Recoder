@@ -1,0 +1,50 @@
+[A wifi-dhcp.log]
+freq=5220
+key_mgmt=WPA2-PSK
+wpa_state=COMPLETED
+wlan0 reported 100 mBm
+nl80211 accepted 100 mBm limit request for wlan0
+wlan0 reported 100 mBm
+wlan0 reported 100 mBm
+udhcpc: lease of <address> obtained, lease time 7200
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 3.605/319.669/835.395 ms
+2 packets transmitted, 2 packets received, 0% packet loss
+round-trip min/avg/max = 3.193/4.936/6.680 ms
+
+[B wifi-dhcp.log]
+freq=5220
+key_mgmt=WPA2-PSK
+wpa_state=COMPLETED
+wlan0 reported 100 mBm
+nl80211 accepted 100 mBm limit request for wlan0
+wlan0 reported 100 mBm
+wlan0 reported 100 mBm
+udhcpc: lease of <address> obtained, lease time 7200
+4 packets transmitted, 3 packets received, 25% packet loss
+round-trip min/avg/max = 8.100/34.559/83.264 ms
+3 packets transmitted, 2 packets received, 33% packet loss
+round-trip min/avg/max = 4.889/7.367/9.846 ms
+
+[B gateway-1dbm.log]
+12 packets transmitted, 7 packets received, 41% packet loss
+round-trip min/avg/max = 2.773/14.287/42.198 ms
+
+[B antenna-1dbm.log]
+12 packets transmitted, 12 packets received, 0% packet loss
+round-trip min/avg/max = 2.304/6.407/12.415 ms
+
+[B antenna-ssh.log]
+SSH 1 PASS 0.391 s
+SSH 2 PASS 0.234 s
+SSH 3 PASS 0.297 s
+SSH 4 PASS 0.282 s
+SSH 5 PASS 0.281 s
+wlan0 reported 100 mBm
+freq=5220
+key_mgmt=WPA2-PSK
+wpa_state=COMPLETED
+30 packets transmitted, 30 packets received, 0% packet loss
+round-trip min/avg/max = 2.398/9.841/68.644 ms
+5 packets transmitted, 5 packets received, 0% packet loss
+round-trip min/avg/max = 2.274/4.176/8.368 ms

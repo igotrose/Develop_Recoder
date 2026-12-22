@@ -1,0 +1,41 @@
+[first boot]
+[   11.592050] sc235hgs 4-0030: driver version: 00.03.00
+[   11.609068] sc235hgs 4-0030: error -ENXIO: chip ID read failed
+[later boot]
+[    5.462383] sc235hgs 4-0030: driver version: 00.03.00
+[    5.479519] sc235hgs 4-0030: Detected SC235HGS (id cb6d)
+[    5.479646] rockchip-csi2-dphy csi2-dphy0: dphy0 matches m00_b_sc235hgs 4-0030:bus type 5
+[trial]
+ISP32 normal 20 fps IQ=/etc/iqfiles/sc235hgs_ZC-XT01_default.bin
+1600x1200 NV12 stride=1600 size=2880000 planes=1
+frames=176 fps=20.000 min_us=49634 max_us=50353 gaps=0 errors=0
+[retest]
+ISP32 normal 20 fps IQ=/etc/iqfiles/sc235hgs_ZC-XT01_default.bin
+1600x1200 NV12 stride=1600 size=2880000 planes=1
+frames=379 fps=20.000 min_us=49879 max_us=50166 gaps=0 errors=0
+[mask]
+ISP32 normal 20 fps IQ=/etc/iqfiles/sc235hgs_ZC-XT01_default.bin
+1600x1200 NV12 stride=1600 size=2880000 planes=1
+frames=279 fps=20.000 min_us=49837 max_us=50218 gaps=0 errors=0
+[spi8]
+ISP32 normal 20 fps IQ=/etc/iqfiles/sc235hgs_ZC-XT01_default.bin
+1600x1200 NV12 stride=1600 size=2880000 planes=1
+frames=279 fps=20.000 min_us=49769 max_us=50231 gaps=0 errors=0
+gpio-54  (                    |cam-avdd            ) out hi
+gpio-55  (                    |cam-dvdd            ) out hi
+gpio-59  (                    |cam-dovdd           ) out hi
+cmd=52 rc=0 who=0x00 peak=0 events=0 sent=0
+cmd=49 rc=0 who=0xe9 peak=0 events=0 sent=0
+cmd=50 rc=0 who=0xe9 peak=3 events=7929 sent=7937
+frames=7937 crc=0 gaps=0 invalid=0 fsync=200 step_errors=0 events=7929
+gpio-54  (                    |cam-avdd            ) out lo
+gpio-55  (                    |cam-dvdd            ) out lo
+gpio-59  (                    |cam-dovdd           ) out lo
+[fast]
+ISP32 normal 20 fps IQ=/etc/iqfiles/sc235hgs_ZC-XT01_default.bin
+1600x1200 NV12 stride=1600 size=2880000 planes=1
+frames=319 fps=20.000 min_us=49804 max_us=50197 gaps=0 errors=0
+cmd=52 rc=0 who=0x00 peak=0 events=0 sent=0
+cmd=49 rc=0 who=0xe9 peak=0 events=0 sent=0
+cmd=50 rc=0 who=0xe9 peak=5 events=19017 sent=19049
+frames=19049 crc=0 gaps=0 invalid=0 fsync=240 step_errors=0 events=19017

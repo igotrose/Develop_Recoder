@@ -1,0 +1,28 @@
+[R1-20]
+1600x1200 BG10 stride=2048 size=2457600 planes=1
+interval=1/20 s
+exposure=3696
+frame=1 seq=0 ts_us=21536087 bytes=2457600 gaps=0 errors=0
+frame=241 seq=240 ts_us=33536091 bytes=2457600 gaps=0 errors=0
+frames=241 fps=20.000 min_us=49971 max_us=50023 gaps=0 errors=0
+[R1-30]
+1600x1200 BG10 stride=2048 size=2457600 planes=1
+interval=1/30 s
+exposure=2464
+frame=1 seq=0 ts_us=34691820 bytes=2457600 gaps=0 errors=0
+frame=361 seq=360 ts_us=46691815 bytes=2457600 gaps=0 errors=0
+frames=361 fps=30.000 min_us=33317 max_us=33351 gaps=0 errors=0
+[R1-60]
+1600x1200 BG10 stride=2048 size=2457600 planes=1
+interval=1/60 s
+exposure=1232
+frame=1 seq=0 ts_us=47864930 bytes=2457600 gaps=0 errors=0
+frame=721 seq=720 ts_us=59865307 bytes=2457600 gaps=0 errors=0
+frames=721 fps=59.998 min_us=16231 max_us=17084 gaps=0 errors=0
+[long]
+1600x1200 BG10 stride=2048 size=2457600 planes=1
+interval=1/60 s
+exposure=1232
+frame=1 seq=0 ts_us=71769352 bytes=2457600 gaps=0 errors=0
+frame=1801 seq=1800 ts_us=101769740 bytes=2457600 gaps=0 errors=0
+frames=1801 fps=59.999 min_us=16222 max_us=17059 gaps=0 errors=0

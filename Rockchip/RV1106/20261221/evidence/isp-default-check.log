@@ -1,0 +1,86 @@
+rkisp-vir0 Version:v02.00.00
+clk_isp_core 339428572
+aclk_isp   339428572
+hclk_isp   148500000
+clk_isp_core_vicap 0
+Interrupt  Cnt:705 ErrCnt:0
+Input      rkcif-mipi-lvds Format:SBGGR10_1X10 Size:1600x1200@60fps Offset(0,0)
+Isp online frame:351 working time:16ms v-blank:338us
+Output     rkisp_mainpath Format:NV12 Size:1600x1200 Dcrop(0,0|1600x1200) (frame:351 rate:16ms delay:16ms frameloss:0)
+ISP2ENC    offline warp:0
+MIR_FLIP   mirror:0 flip(mp:0 sp:0 bp:0 mpds:0 bpds:0)
+SDG        OFF(0x6197)
+AWBGAIN    ON(0x6197) (gain0:0x01000100 0x01000100 gain1:0x111111 0x2001f0)
+VSM        OFF(0x0)
+CMSK       OFF(0x0)
+DPCC0      ON(0x40000005)
+DPCC1      ON(0x5)
+BLS        ON(0x31)
+LSC        OFF(0x0)
+DEBAYER    ON(0xf0000111)
+CCM        ON(0xc0000001)
+GAMMA_OUT  ON(0xc0000005)
+CPROC      ON(0xf)
+IE         OFF(0x0) (effect: BLACKWHITE)
+HDRDRC     ON(0xc0000001)
+HDRMGE     OFF(0x0)
+BAYNR      ON(0xc0010001)
+BAY3D      ON(0xa0012001 0x91089) bwsaving:1 mode:(lo4x8 sram)
+YNR        ON(0xc4001001)
+CNR        ON(0xe0000011)
+SHARP      ON(0x72000025)
+GIC        ON(0xc0000001)
+DHAZ       OFF(0x110)
+3DLUT      OFF(0x0)
+LDCH       OFF(0x0)
+CSM        FULL(0x6197), y_offs:0x0 c_offs:0x80
+	   coeff Y:0x26 0x4b 0xf CB:0x1ea 0x1d6 0x40 CR:0x40 0x1ca 0x1f6
+CAC        OFF(0x0)
+GAIN       ON(0x80001011)
+RAWAF      OFF(0x11007e)
+RAWAWB     ON(0x573e688f)
+RAWAE0     ON(0x40000003)
+RAWAE1     ON(0x400000f5)
+RAWAE3     ON(0x400000f5)
+RAWHIST0   ON(0x40000501)
+RAWHIST1   ON(0x60000501)
+	compact:enable
+	frame amount:353
+	early:0 ms
+	readout:15 ms
+	rate:16 ms
+	fps:62
+	irq statistics:
+			total:0
+			csi over flow:0
+			csi bandwidth lack:0
+			csi size err:0
+			all err count:0
+			frame dma end:0
+rkisp-vir0 Version:v02.00.00
+clk_isp_core 339428572
+aclk_isp   339428572
+hclk_isp   148500000
+clk_isp_core_vicap 0
+Interrupt  Cnt:3229 ErrCnt:0
+Input      rkcif-mipi-lvds Format:SBGGR10_1X10 Size:1600x1200@60fps Offset(0,0)
+Isp online frame:1613 working time:16ms v-blank:337us
+Output     rkisp_mainpath Format:NV12 Size:1600x1200 Dcrop(0,0|1600x1200) (frame:1613 rate:16ms delay:16ms frameloss:0)
+ISP2ENC    offline warp:0
+MIR_FLIP   mirror:0 flip(mp:0 sp:0 bp:0 mpds:0 bpds:0)
+			total:0
+			csi over flow:0
+			csi bandwidth lack:0
+			csi size err:0
+			all err count:0
+			frame dma end:0
+rc=0
+frame=1700 seq=1699 ts_us=175654209 bytes=2880000 gaps=0 errors=0
+AIQ frame=1740 exp=750 gain32=206 wb=0 1.877 1.000 1.000 1.818 interval=1/60
+AIQ frame=1800 exp=750 gain32=206 wb=0 1.876 1.000 1.000 1.802 interval=1/60
+frame=1800 seq=1799 ts_us=177320878 bytes=2880000 gaps=0 errors=0
+AIQ frame=1801 exp=750 gain32=206 wb=0 1.876 1.000 1.000 1.802 interval=1/60
+frame=1801 seq=1800 ts_us=177337545 bytes=2880000 gaps=0 errors=0
+MessageParser process loop exit!
+frames=1801 fps=60.000 min_us=16541 max_us=16800 gaps=0 errors=0
+suspended
